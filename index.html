@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="藥品快查篩選" />
-  <title>備援藥品快查（成分・商品名・劑量）</title>
+  <meta name="apple-mobile-web-app-title" content="藥品商品名快查" />
+  <title>備援藥品商品名快查</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -197,12 +197,12 @@
     <div class="search-box">
       <div class="input-row">
         <input id="qInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-               placeholder="即時輸入成分或商品名（例：Levocetirizine、脈優、Valsartan）" />
+               placeholder="即時輸入成分或商品名（例：宜茉莉、舒敏寧、脈優、Valsartan）" />
         <button id="clearBtn" class="clear-btn" aria-label="清除">✕</button>
         <button id="searchBtn" class="btn btn-primary">查詢</button>
       </div>
       <div class="sub-actions">
-        <button id="btnShowStore" class="btn btn-has">★ 店內有標記總覽</button>
+        <button id="btnShowStore" class="btn btn-has">★ 檢視店內常用清單</button>
         <button id="btnOcr" class="btn">📷 拍處方抓藥名</button>
       </div>
       <input id="ocrFile" type="file" accept="image/*" capture="environment" style="display:none;" />
@@ -230,7 +230,7 @@
       "昂特欣", "Eltroxin", "艾斯樂", "ESZO", "法瑪錠", "Famotidine",
       "福避痛", "Feburic", "脂福", "Gemd", "舒胃達", "樂滅咳", "Romicon",
       "欲伏炎", "Yonfupharm", "達克芬", "舒肌痛", "Cyma", "活嘔寧", "Roumin",
-      "宜某莉", "Loperamide", "得喜胃通", "Dexilant", "便通樂", "Johnlax", "Through",
+      "宜茉莉", "Loperamide", "得喜胃通", "Dexilant", "便通樂", "Johnlax", "Through",
       "加司朗", "Gaslan", "希樂葆", "Celebrex", "賜福利欣", "Cephalexin",
       "康肯", "Concor", "帝拔癲", "Depakine", "得百利寧", "Depyretin",
       "謙代蜜", "Diamin", "大安源", "Diapine", "敵芬尼朵", "Diphenidol",
@@ -282,7 +282,7 @@
       { ing: "Febuxostat", dose: "80 mg", brands: ["福避痛 Feburic"] },
       { ing: "Gemfibrozil", dose: "300 mg", brands: ["脂福 Gemd", "潔脂 Lopid"] },
       { ing: "Diclofenac", dose: "25 mg / 50 mg", brands: ["達克芬", "服他寧 Voltaren", "非炎 Voren"] },
-      { ing: "Loperamide", dose: "2 mg", brands: ["宜某莉 Loperamide", "肚倍朗 Imodium"] },
+      { ing: "Loperamide", dose: "2 mg", brands: ["宜茉莉 Loperamide", "肚倍朗 Imodium"] },
       { ing: "Dexlansoprazole", dose: "60 mg", brands: ["得喜胃通 Dexilant DR"] },
       { ing: "Sennosides", dose: "12 mg / 20 mg", brands: ["便通樂 Through", "強生便通樂 Johnlax", "秘瀉樂"] },
       { ing: "Celecoxib", dose: "200 mg", brands: ["希樂葆 Celebrex", "痛停"] },
@@ -306,7 +306,6 @@
     const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const STORE_SET = new Set(STORE_COMMON_LIST.map(norm).filter(x => x.length >= 2));
 
-    // 預先建好正規化索引，打字時即時篩選不卡頓
     const INDEXED_DB = DRUG_DB.map(d => ({
       ing: d.ing,
       ingNorm: norm(d.ing),
@@ -502,8 +501,6 @@
       runSearch();
     });
     document.getElementById("btnShowStore").addEventListener("click", showStoreList);
-
-    showStoreList();
   </script>
 </body>
 </html>
