@@ -13,7 +13,6 @@
       --text: #111827;
       --muted: #6b7280;
       --primary: #0f766e;
-      --primary-light: #f0fdfa;
       --has-bg: #fef3c7;
       --has-text: #92400e;
       --has-border: #f59e0b;
@@ -198,7 +197,7 @@
     <div class="search-box">
       <div class="input-row">
         <input id="qInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-               placeholder="輸入商品名或成分（例：Amlodipine、脈優、普拿疼、Celecoxib）" />
+               placeholder="輸入商品名或成分（例：Lorazepam、脈優、普拿疼、Celecoxib）" />
         <button id="clearBtn" class="clear-btn" aria-label="清除">✕</button>
         <button id="searchBtn" class="btn btn-primary">查詢</button>
       </div>
@@ -214,9 +213,7 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. 手寫表單清單（僅用來標記「★ 店內有」）
-    // =========================================================================
+    // 手寫表單清單（僅用來標記「★ 店內有」）
     const STORE_COMMON_LIST = [
       "美必胃", "Mebever", "慕潰平", "Muquapin", "利克痛", "Lactam",
       "保栓通", "Plavix", "泰克胃通", "Takepron", "特習敏", "特敏習",
@@ -244,9 +241,7 @@
       "維他葡萄鐵", "Ferrous-Gluco", "恩排糖", "Jardiance", "Fenoterol", "利定痛", "立定痛"
     ];
 
-    // =========================================================================
-    // 2. 台灣常見成分與商品名對照資料庫（同成分集中管理，不重複分列）
-    // =========================================================================
+    // 台灣常見成分與商品名對照庫（同成分合併為單一項目，不呼叫任何 NIH / OpenFDA / Wiki API）
     const DRUG_DB = [
       { ing: "Mebeverine hydrochloride", dose: "135 mg", brands: ["美必胃 Mebever", "克腸平 Colonil"] },
       { ing: "N-Methylscopolamine methylsulfate", dose: "1 mg", brands: ["慕潰平 Muquapin", "達胃寧", "胃適可"] },
@@ -332,7 +327,6 @@
       }
 
       const qn = norm(q);
-      // 找出所有命中的同成分群組，並把相同成分合併成單一卡片（不重複分很多列）
       const mergedMap = new Map();
 
       for (const item of DRUG_DB) {
@@ -370,7 +364,7 @@
               <div class="val-strong">${esc(q)}</div>
             </div>
             <div class="card-row" style="color:#6b7280;font-size:0.88rem;">
-              目前內建常用庫無此品項，請直接點擊下方連結查詢台灣醫院收錄的同成分商品名與劑量：
+              目前內建對照庫無此品項，請直接點擊下方連結查詢台灣醫院收錄的同成分商品名與劑量：
             </div>
             ${extLinksHtml}
           </div>
@@ -378,7 +372,6 @@
         return;
       }
 
-      // 每個成分只渲染一張合併卡片（店內有的商品名自動排最前面）
       out.innerHTML = [...mergedMap.values()].map(group => {
         const sortedBrands = [...group.brands]
           .map(b => ({ name: b, has: isInStore(b) }))
