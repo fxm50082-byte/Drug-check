@@ -311,6 +311,12 @@
       border-top: 1px dashed var(--border);
       font-size: 0.85rem;
     }
+
+    .live-status { color: var(--primary); font-weight: 600; padding: 6px 0; }
+    .live-empty { color: var(--muted); background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .live-card { border: 1.5px solid #0284c7; border-radius: 10px; overflow: hidden; margin-top: 6px; background: #fff; }
+    .live-card-head { background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 0.82rem; padding: 8px 12px; border-bottom: 1px solid #bae6fd; }
+
     .disclaimer {
       margin-top: 18px;
       font-size: 0.76rem;
@@ -318,6 +324,143 @@
       text-align: center;
       padding: 0 8px;
     }
+  
+    .audit-card {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+    }
+    .audit-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .audit-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .db-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .db-pill {
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+    }
+    .db-pill.hit {
+      background: var(--primary-light);
+      border-color: #99f6e4;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .db-pill.miss {
+      background: #fff8eb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .audit-log-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: #fcfcfd;
+      font-size: 0.82rem;
+    }
+    .audit-log-item:last-child { margin-bottom: 0; }
+    .audit-log-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .audit-log-meta {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .audit-log-body {
+      color: #334155;
+      line-height: 1.45;
+    }
+    .audit-clear-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+  
+    .db-result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .db-source-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      font-size: 0.82rem;
+    }
+    .db-source-row.is-hit {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+    .db-source-row.is-miss {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .db-source-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .db-brand-line {
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .db-brand-empty {
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 2px;
+    }
+    .db-mini-links {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .db-mini-links a {
+      font-size: 0.76rem;
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
   </style>
 </head>
 <body>
@@ -364,6 +507,18 @@
 
     <!-- 非本店常用藥物：即時網路與公開權威來源查詢 -->
     <div id="extSearchArea"></div>
+
+        <!-- 網頁最下方：比對過的資料庫與比對結果 -->
+    <div id="auditSection" class="audit-card">
+      <h3>
+        <span>📋 比對過的資料庫與比對結果</span>
+        <button id="btnClearAudit" type="button" class="audit-clear-btn">清除紀錄</button>
+      </h3>
+      <div class="audit-sub">顯示各資料庫針對目前查詢比對到的<strong>商品名</strong>與結果狀態，並保留歷程紀錄。</div>
+      <div id="auditDbPills" class="db-pills"></div>
+      <div id="auditDbBrandMatrix" class="db-result-grid"></div>
+      <div id="auditLogList"></div>
+    </div>
 
     <div class="disclaimer">
       本網頁為藥品名稱辨識與查詢防呆輔助工具，非完整臨床用藥安全審核系統。查無資料或未核對項目均明確標示，不自動編造。
@@ -497,7 +652,7 @@
     function normalizeText(str) {
       return (str || "")
         .toLowerCase()
-        .replace(/[「」『』（）()［］\[\]【】"“”'‘’、，,。．.／\/\-－_：:\s　]+/g, "")
+        .replace(/[「」『』（）()［］\[\]【】"“”'‘’、，,。．.／\/\-－_：:\s ]+/g, "")
         .replace(/[ａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
     }
 
@@ -680,8 +835,10 @@
         sourceHtml += liveMeta.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join("");
       }
       const queryTerm = encodeURIComponent(drug.zhName || drug.enName || "");
-      sourceHtml += `<a href="https://www.google.com/search?q=${queryTerm}+%E4%BB%BF%E5%96%AE+%E6%88%90%E5%88%86" target="_blank" rel="noopener noreferrer">Google 仿單與成分查詢</a>`;
-      sourceHtml += `<a href="https://www.google.com/search?q=site:info.fda.gov.tw+${queryTerm}" target="_blank" rel="noopener noreferrer">食藥署許可證查詢</a>`;
+      sourceHtml += `<a href="https://www.google.com/search?q=site:info.fda.gov.tw+${queryTerm}" target="_blank" rel="noopener noreferrer">食藥署許可證</a>`;
+      sourceHtml += `<a href="https://www.google.com/search?q=site:ktgh.com.tw+${queryTerm}" target="_blank" rel="noopener noreferrer">光田醫院查詢</a>`;
+      sourceHtml += `<a href="https://www.google.com/search?q=site:ngh.com.tw+${queryTerm}" target="_blank" rel="noopener noreferrer">國軍醫院查詢</a>`;
+      sourceHtml += `<a href="https://www.google.com/search?q=${queryTerm}+%E4%BB%BF%E5%96%AE+%E6%88%90%E5%88%86" target="_blank" rel="noopener noreferrer">Google 仿單與成分</a>`;
 
       detailArea.innerHTML = `
         <div class="detail-card">
@@ -712,7 +869,7 @@
 
     async function fetchLivePharmacology(term, drug) {
       // 僅取第一個有效英文單字作為學名探詢
-      const cleanEn = (term.match(/[A-Za-z][A-Za-z\-](3,)/) || [])[0];
+      const cleanEn = (term.match(/[A-Za-z][A-Za-z\-]{3,}/) || [])[0];
       if (!cleanEn) return;
 
       const tdMech = document.getElementById("tdMechanism");
@@ -780,6 +937,149 @@
       });
     }
 
+    // =========================================================================
+    // 3B. 非本店常用藥物：瀏覽器端即時線上查詢引擎（RxNav + OpenFDA + 維基百科公開 API）
+    // =========================================================================
+    let liveSearchSeq = 0;
+
+    async function runLiveOnlineLookup(rawQuery) {
+      const seq = ++liveSearchSeq;
+      const q = rawQuery.trim();
+      const liveBox = document.getElementById("liveLookupResult");
+      if (!liveBox || !q) return;
+
+      liveBox.innerHTML = `<div class="live-status">⏳ 正在即時連線公開醫藥資料庫查詢「<strong>${esc(q)}</strong>」...</div>`;
+
+      const hasChinese = /[\u4e00-\u9fff]/.test(q);
+      let resolvedEnglishTerms = [];
+      let wikiSummary = null;
+
+      // 步驟 A：若輸入包含中文，先透過中文維基百科公開 API（支援 CORS origin=*）嘗試取得對應英文學名/商品名與摘要
+      if (hasChinese) {
+        try {
+          const wikiSearchUrl = `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`;
+          const wRes = await fetch(wikiSearchUrl);
+          if (wRes.ok) {
+            const wData = await wRes.json();
+            const hits = wData?.query?.search || [];
+            if (hits.length > 0) {
+              const bestTitle = hits[0].title;
+              const summaryUrl = `https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
+              const sRes = await fetch(summaryUrl);
+              if (sRes.ok) {
+                const sData = await sRes.json();
+                const extract = sData.extract || "";
+                // 從摘要中擷取括號內的英文學名或商品名
+                const enMatches = extract.match(/[A-Za-z][A-Za-z0-9\-]{3,}/g) || [];
+                const stopWords = new Set(["http", "https", "html", "wiki", "drug", "tablets", "capsules", "oral"]);
+                for (const m of enMatches) {
+                  if (!stopWords.has(m.toLowerCase()) && !resolvedEnglishTerms.includes(m)) {
+                    resolvedEnglishTerms.push(m);
+                  }
+                }
+                wikiSummary = {
+                  title: sData.title || bestTitle,
+                  extract: extract,
+                  url: sData.content_urls?.desktop?.page || `https://zh.wikipedia.org/wiki/${encodeURIComponent(bestTitle)}`
+                };
+              }
+            }
+          }
+        } catch (e) {}
+      } else {
+        const cleanEn = (q.match(/[A-Za-z][A-Za-z0-9\-]{2,}/) || [])[0];
+        if (cleanEn) resolvedEnglishTerms.push(cleanEn);
+      }
+
+      if (seq !== liveSearchSeq) return;
+
+      // 步驟 B：透過美國國家醫學圖書館 RxNorm (RxNav) 查詢標準英文學名/商品名與拼字校正
+      let rxSuggestions = [];
+      const firstEn = resolvedEnglishTerms[0];
+      if (firstEn) {
+        try {
+          const rxUrl = `https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${encodeURIComponent(firstEn)}&maxEntries=4`;
+          const rxRes = await fetch(rxUrl);
+          if (rxRes.ok) {
+            const rxData = await rxRes.json();
+            const cands = rxData?.approximateGroup?.candidate || [];
+            for (const c of cands) {
+              if (c.name && !rxSuggestions.includes(c.name)) {
+                rxSuggestions.push(c.name);
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (seq !== liveSearchSeq) return;
+
+      // 步驟 C：向 OpenFDA 查詢仿單結構化欄位（學名、商品名、藥理機轉、適應症）
+      let fdaRecord = null;
+      const searchCandidates = [...new Set([...resolvedEnglishTerms, ...rxSuggestions])].slice(0, 3);
+      for (const term of searchCandidates) {
+        try {
+          const fdaUrl = `https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${encodeURIComponent(term)}"+openfda.brand_name:"${encodeURIComponent(term)}"&limit=1`;
+          const fdaRes = await fetch(fdaUrl);
+          if (fdaRes.ok) {
+            const fdaData = await fdaRes.json();
+            const item = fdaData?.results?.[0];
+            if (item) {
+              fdaRecord = {
+                queriedTerm: term,
+                brandName: (item.openfda?.brand_name || []).join("、"),
+                genericName: (item.openfda?.generic_name || []).join("、"),
+                route: (item.openfda?.route || []).join("、"),
+                mechanism: (item.mechanism_of_action?.[0] || item.clinical_pharmacology?.[0] || ""),
+                indication: (item.indications_and_usage?.[0] || ""),
+                setId: item.set_id || ""
+              };
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (seq !== liveSearchSeq) return;
+
+      // 渲染即時查詢結果（嚴格區分「公開資料庫即時擷取」與「台灣健保/許可證待核對」，絕不編造）
+      if (!fdaRecord && !wikiSummary && rxSuggestions.length === 0) {
+        liveBox.innerHTML = `
+          <div class="live-empty">
+            公開英文 API（OpenFDA／RxNav）與中文維基百科目前無法直接比對「<strong>${esc(q)}</strong>」的結構化條目（常見於台灣本地藥廠特有中文商品名）。
+            若食藥署查無資料，請直接點擊下方<strong>光田醫院藥品查詢</strong>、<strong>國軍醫院藥品查詢</strong>或<strong>醫學中心藥典</strong>按鈕開啟醫院藥劑科頁面核對。
+          </div>
+        `;
+        return;
+      }
+
+      let htmlOut = `<div class="live-card">`;
+      htmlOut += `<div class="live-card-head">🌐 公開醫藥資料庫即時擷取結果（非本店常用｜台灣健保碼與許可證請以下方官方連結核對）</div>`;
+      htmlOut += `<table class="info-table">`;
+      htmlOut += `<tr><th>查詢關鍵字</th><td>${esc(q)}${resolvedEnglishTerms.length ? ` （推測對應英文：${esc(resolvedEnglishTerms.slice(0, 3).join(" / "))}）` : ""}</td></tr>`;
+
+      if (fdaRecord) {
+        htmlOut += `<tr><th>英文商品名 (FDA)</th><td>${esc(fdaRecord.brandName) || '<span class="uncertain">未標示</span>'}</td></tr>`;
+        htmlOut += `<tr><th>英文學名 (FDA)</th><td>${esc(fdaRecord.genericName) || '<span class="uncertain">未標示</span>'}</td></tr>`;
+        htmlOut += `<tr><th>給藥途徑 (FDA)</th><td>${esc(fdaRecord.route) || '<span class="uncertain">未標示</span>'}</td></tr>`;
+        const mechShort = fdaRecord.mechanism ? (fdaRecord.mechanism.slice(0, 280) + (fdaRecord.mechanism.length > 280 ? "..." : "")) : "";
+        const indShort = fdaRecord.indication ? (fdaRecord.indication.slice(0, 280) + (fdaRecord.indication.length > 280 ? "..." : "")) : "";
+        htmlOut += `<tr><th>藥理機轉摘要</th><td>${mechShort ? esc(mechShort) : '<span class="uncertain">OpenFDA 查無明確段落</span>'}</td></tr>`;
+        htmlOut += `<tr><th>適應症摘要</th><td>${indShort ? esc(indShort) : '<span class="uncertain">OpenFDA 查無明確段落</span>'}</td></tr>`;
+      } else if (rxSuggestions.length > 0) {
+        htmlOut += `<tr><th>RxNorm 相關品項</th><td>${esc(rxSuggestions.join(" ｜ "))}</td></tr>`;
+      }
+
+      if (wikiSummary) {
+        const wExtract = wikiSummary.extract.slice(0, 240) + (wikiSummary.extract.length > 240 ? "..." : "");
+        htmlOut += `<tr><th>中文背景摘要</th><td><strong>${esc(wikiSummary.title)}</strong>：${esc(wExtract)} <a href="${esc(wikiSummary.url)}" target="_blank" rel="noopener noreferrer">[維基百科來源]</a></td></tr>`;
+      }
+
+      htmlOut += `<tr><th>台灣健保代碼／許可證</th><td><span class="uncertain">不自動推測——請點擊下方「食藥署許可證」或「健保署品項代碼」核對台灣實際核准品項</span></td></tr>`;
+      htmlOut += `</table></div>`;
+      liveBox.innerHTML = htmlOut;
+    }
+
     function renderExternalSearchBlock(rawQuery) {
       const q = encodeURIComponent(rawQuery.trim());
       if (!q) {
@@ -788,19 +1088,24 @@
       }
       extSearchArea.innerHTML = `
         <div class="ext-search-card">
-          <h3>🌐 外部網路與官方來源即時查詢：「${esc(rawQuery.trim())}」</h3>
+          <h3>🌐 非本店常用／即時線上查詢：「${esc(rawQuery.trim())}」</h3>
           <div style="font-size:0.83rem;color:#5a6578;">
-            若為非本店常用藥品或需核對官方許可證，可直接開啟下列可驗證來源：
+            系統會自動向公開資料庫（OpenFDA、NIH RxNorm、維基百科）抓取英文學名與藥理摘要，並提供台灣官方資料庫一鍵直達連結：
           </div>
+          <div id="liveLookupResult" class="live-api-box"></div>
           <div class="ext-btns">
-            <a class="ext-link" href="https://www.google.com/search?q=${q}+%E8%97%A5%E5%93%81+%E6%88%90%E5%88%86+%E9%81%A9%E6%87%89%E7%97%87" target="_blank" rel="noopener noreferrer">🔍 Google 藥品搜尋</a>
             <a class="ext-link" href="https://www.google.com/search?q=site:info.fda.gov.tw+${q}" target="_blank" rel="noopener noreferrer">🏛️ 食藥署許可證</a>
             <a class="ext-link" href="https://www.google.com/search?q=site:nhi.gov.tw+${q}" target="_blank" rel="noopener noreferrer">🏥 健保署品項代碼</a>
-            <a class="ext-link" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${q}" target="_blank" rel="noopener noreferrer">📘 DailyMed 藥理適應症</a>
+            <a class="ext-link" href="https://www.google.com/search?q=site:ktgh.com.tw+${q}" target="_blank" rel="noopener noreferrer">🏥 光田醫院藥品查詢</a>
+            <a class="ext-link" href="https://www.google.com/search?q=site:ngh.com.tw+${q}" target="_blank" rel="noopener noreferrer">🎖️ 國軍醫院藥品查詢</a>
+            <a class="ext-link" href="https://www.google.com/search?q=(site:cgmh.org.tw+OR+site:kmuh.org.tw+OR+site:vghtpe.gov.tw)+${q}" target="_blank" rel="noopener noreferrer">🏨 醫學中心藥典（長庚/高醫/榮總）</a>
+            <a class="ext-link" href="https://www.google.com/search?q=${q}+%E8%97%A5%E5%93%81+%E6%88%90%E5%88%86+%E9%81%A9%E6%87%89%E7%97%87" target="_blank" rel="noopener noreferrer">🔍 Google 綜合仿單搜尋</a>
+            <a class="ext-link" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${q}" target="_blank" rel="noopener noreferrer">📘 DailyMed 英文仿單</a>
             <a class="ext-link" href="https://pubchem.ncbi.nlm.nih.gov/#query=${q}" target="_blank" rel="noopener noreferrer">🧪 PubChem 成分學名</a>
           </div>
         </div>
       `;
+      runLiveOnlineLookup(rawQuery);
     }
 
     function executeSearch() {
@@ -910,12 +1215,11 @@
 
         const rawText = ret.data.text || "";
         // 過濾出可能是藥名的中英文片段（排除純數字與常見醫院個資標籤）
-        const lines = rawText.split(/[
-]+/).map(l => l.trim()).filter(Boolean);
+        const lines = rawText.split(/[\r\n]+/).map(l => l.trim()).filter(Boolean);
         const extracted = [];
         for (const line of lines) {
           if (/(姓名|身分證|病歷號|出生|年齡|性別|醫師|日期|電話|地址)/.test(line)) continue;
-          const matches = line.match(/[A-Za-z][A-Za-z0-9\-](2,)|[一-鿿](2, 8)/g);
+          const matches = line.match(/[A-Za-z][A-Za-z0-9\-]{2,}|[\u4e00-\u9fff]{2,8}/g);
           if (matches) {
             for (const m of matches) {
               if (!extracted.includes(m)) extracted.push(m);
@@ -968,6 +1272,383 @@
 
     // 預設載入顯示本店常用清單，方便一打開就能點選或直接輸入搜尋
     showAllStoreCommon();
+  
+    // =========================================================================
+    // 5. 網頁下方：比對過的資料庫與比對結果追蹤區（含各資料庫比對到的商品名）
+    // =========================================================================
+    const auditDbPills = document.getElementById("auditDbPills");
+    const auditDbBrandMatrix = document.getElementById("auditDbBrandMatrix");
+    const auditLogList = document.getElementById("auditLogList");
+    const btnClearAudit = document.getElementById("btnClearAudit");
+
+    const AUDIT_SOURCES = [
+      { key: "store", label: "① 本店常用資料庫 (STORE_DRUGS)" },
+      { key: "wiki", label: "② 中文維基百科公開 API" },
+      { key: "rxnav", label: "③ NIH RxNorm (RxNav) API" },
+      { key: "openfda", label: "④ OpenFDA 藥品仿單 API" },
+      { key: "hospitals", label: "⑤ 醫院／官方網頁查詢（光田醫院、國軍醫院、食藥署、健保署）" }
+    ];
+
+    const dbLatestStatus = {
+      store: { state: "idle", brands: [], detail: "尚未比對" },
+      wiki: { state: "idle", brands: [], detail: "尚未比對" },
+      rxnav: { state: "idle", brands: [], detail: "尚未比對" },
+      openfda: { state: "idle", brands: [], detail: "尚未比對" },
+      hospitals: { state: "idle", brands: [], detail: "尚未開啟院所／官方網頁" }
+    };
+
+    let currentAuditQuery = "";
+    const auditEntries = [];
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function renderAuditPills() {
+      if (!auditDbPills) return;
+      auditDbPills.innerHTML = AUDIT_SOURCES.map(src => {
+        const info = dbLatestStatus[src.key] || { state: "idle", brands: [], detail: "" };
+        const cls = info.state === "hit" ? "db-pill hit" : (info.state === "miss" ? "db-pill miss" : "db-pill");
+        const tag = info.state === "hit" ? "✓ 已命中" : (info.state === "miss" ? "△ 查無/未命中" : (info.state === "pending" ? "… 比對中" : "待比對"));
+        return `<span class="${cls}" title="${esc(info.detail)}">${esc(src.label)}：${esc(tag)}</span>`;
+      }).join("");
+    }
+
+    function renderAuditBrandMatrix() {
+      if (!auditDbBrandMatrix) return;
+      const encQ = encodeURIComponent(currentAuditQuery || "");
+      auditDbBrandMatrix.innerHTML = AUDIT_SOURCES.map(src => {
+        const info = dbLatestStatus[src.key] || { state: "idle", brands: [], detail: "" };
+        const rowCls = info.state === "hit" ? "db-source-row is-hit" : (info.state === "miss" ? "db-source-row is-miss" : "db-source-row");
+        const hasBrands = Array.isArray(info.brands) && info.brands.length > 0;
+        const isUnmatched = info.state === "miss" || info.state === "idle";
+        const brandLine = hasBrands
+          ? `<div class="db-brand-line">比對到的商品名：${esc(info.brands.join("、"))}</div>`
+          : `<div class="db-brand-empty">${isUnmatched ? "無比對結果" : esc(info.detail || "無比對結果")}</div>`;
+
+        let linksHtml = "";
+        if (src.key === "hospitals" && currentAuditQuery) {
+          linksHtml = `
+            <div class="db-mini-links">
+              <a href="https://www.google.com/search?q=site:ngh.com.tw+${encQ}" target="_blank" rel="noopener noreferrer">國軍醫院商品名</a>
+              <a href="https://www.google.com/search?q=site:ktgh.com.tw+${encQ}" target="_blank" rel="noopener noreferrer">光田醫院商品名</a>
+              <a href="https://www.google.com/search?q=site:info.fda.gov.tw+${encQ}" target="_blank" rel="noopener noreferrer">食藥署許可證商品名</a>
+              <a href="https://www.google.com/search?q=site:nhi.gov.tw+${encQ}" target="_blank" rel="noopener noreferrer">健保署品項名稱</a>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="${rowCls}">
+            <div class="db-source-top">
+              <span>${esc(src.label)}</span>
+              <span style="font-size:0.75rem;color:#475569;">${esc(info.state === "hit" ? "已命中" : (info.state === "miss" ? "未直接命中" : (info.state === "pending" ? "比對中" : "待比對")))}</span>
+            </div>
+            ${brandLine}
+            ${linksHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAuditLogs() {
+      if (!auditLogList) return;
+      if (auditEntries.length === 0) {
+        auditLogList.innerHTML = `<div style="font-size:0.82rem;color:#5a6578;">目前尚無比對紀錄。輸入藥名、點選候選品項或切換「本店常用」後，此處會顯示各資料庫比對到的商品名與歷程。</div>`;
+        return;
+      }
+      auditLogList.innerHTML = auditEntries.map(entry => {
+        const candPreview = entry.candidates && entry.candidates.length
+          ? entry.candidates.slice(0, 5).map(c => `${esc(c.name)} (${c.score}分)`).join("、") + (entry.candidates.length > 5 ? ` 等 ${entry.candidates.length} 筆` : "")
+          : "無候選品項";
+        const brandsSummary = entry.brandsByDb
+          ? Object.entries(entry.brandsByDb)
+              .filter(([, arr]) => Array.isArray(arr) && arr.length > 0)
+              .map(([k, arr]) => `${k}：${arr.join("、")}`)
+              .join(" ｜ ")
+          : "";
+        return `
+          <div class="audit-log-item">
+            <div class="audit-log-head">
+              <span>${esc(entry.title)}</span>
+              <span class="audit-log-meta">${esc(entry.time)}</span>
+            </div>
+            <div class="audit-log-body">
+              <div><strong>比對資料庫：</strong>${esc(entry.databases.join(" → "))}</div>
+              ${brandsSummary ? `<div><strong>比對到的商品名：</strong>${esc(brandsSummary)}</div>` : ""}
+              <div><strong>比對結果：</strong>${esc(entry.summary)}</div>
+              <div><strong>候選／命中明細：</strong>${candPreview}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function upsertAuditEntry(id, patch) {
+      const idx = auditEntries.findIndex(e => e.id === id);
+      if (idx >= 0) {
+        auditEntries[idx] = { ...auditEntries[idx], ...patch };
+      } else {
+        auditEntries.unshift({
+          id,
+          time: nowTimeStr(),
+          title: "",
+          databases: [],
+          summary: "",
+          candidates: [],
+          brandsByDb: {},
+          ...patch
+        });
+        if (auditEntries.length > 15) auditEntries.length = 15;
+      }
+      renderAuditPills();
+      renderAuditBrandMatrix();
+      renderAuditLogs();
+    }
+
+    if (btnClearAudit) {
+      btnClearAudit.addEventListener("click", () => {
+        auditEntries.length = 0;
+        currentAuditQuery = "";
+        Object.keys(dbLatestStatus).forEach(k => {
+          dbLatestStatus[k] = { state: "idle", brands: [], detail: "已清除紀錄" };
+        });
+        renderAuditPills();
+        renderAuditBrandMatrix();
+        renderAuditLogs();
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a.ext-link, .source-links a, .db-mini-links a");
+      if (link) {
+        const txt = link.textContent.trim();
+        const prevBrands = dbLatestStatus.hospitals.brands || [];
+        const nextBrands = prevBrands.includes(txt) ? prevBrands : [...prevBrands, txt];
+        dbLatestStatus.hospitals = {
+          state: "hit",
+          brands: nextBrands,
+          detail: `已開啟院所／官方網頁：${txt}`
+        };
+        renderAuditPills();
+        renderAuditBrandMatrix();
+      }
+    });
+
+    const _baseExecuteSearch = executeSearch;
+    executeSearch = function() {
+      const raw = searchInput.value.trim();
+      _baseExecuteSearch();
+      if (!raw) {
+        currentAuditQuery = "";
+        renderAuditBrandMatrix();
+        return;
+      }
+
+      currentAuditQuery = raw;
+      const auditId = "search-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      searchInput.dataset.currentAuditId = auditId;
+
+      const storeBrands = currentResults.map(m => m.drug.zhName || m.drug.alias || m.drug.enName).filter(Boolean);
+      if (currentResults.length > 0) {
+        dbLatestStatus.store = {
+          state: "hit",
+          brands: storeBrands.slice(0, 6),
+          detail: `命中 ${currentResults.length} 筆`
+        };
+      } else {
+        dbLatestStatus.store = {
+          state: "miss",
+          brands: [],
+          detail: `本店常用查無「${raw}」對應商品名`
+        };
+      }
+
+      dbLatestStatus.wiki = { state: "pending", brands: [], detail: "維基百科比對中..." };
+      dbLatestStatus.rxnav = { state: "pending", brands: [], detail: "RxNorm 商品名比對中..." };
+      dbLatestStatus.openfda = { state: "pending", brands: [], detail: "OpenFDA 商品名比對中..." };
+      dbLatestStatus.hospitals = {
+        state: "idle",
+        brands: [],
+        detail: "瀏覽器無法直接跨站讀取院方網頁內容，請點下方「國軍醫院商品名／光田醫院商品名」開啟核對"
+      };
+
+      const candList = currentResults.map(m => ({
+        name: m.drug.zhName || m.drug.alias || m.drug.enName,
+        score: m.score
+      }));
+
+      const guardNote = currentResults.length === 0
+        ? "本店常用查無相符品項，已啟動公開醫藥資料庫即時查詢。"
+        : (currentResults.length === 1 && currentResults[0].score === 100
+          ? `本店常用精確命中 1 筆（${candList[0].name}）。`
+          : `本店常用比出 ${currentResults.length} 筆候選，需人工點選確認。`);
+
+      upsertAuditEntry(auditId, {
+        title: `搜尋「${raw}」`,
+        databases: ["本店常用資料庫", "中文維基百科 API", "NIH RxNorm API", "OpenFDA 仿單 API", "院所／官方網頁"],
+        summary: `${guardNote} 線上公開 API 進行中...`,
+        candidates: candList,
+        brandsByDb: {
+          "本店常用": storeBrands.slice(0, 5)
+        }
+      });
+    };
+
+    const _baseShowAllStoreCommon = showAllStoreCommon;
+    showAllStoreCommon = function() {
+      _baseShowAllStoreCommon();
+      currentAuditQuery = "";
+      const sampleNames = STORE_DRUGS.slice(0, 6).map(d => d.zhName || d.alias).filter(Boolean);
+      dbLatestStatus.store = {
+        state: "hit",
+        brands: sampleNames,
+        detail: `已列出全部本店常用藥品共 ${STORE_DRUGS.length} 筆`
+      };
+      upsertAuditEntry("common-" + Date.now(), {
+        title: "檢視全部「本店常用」清單",
+        databases: ["本店常用資料庫 (STORE_DRUGS)"],
+        summary: `已載入本店常用清單共 ${STORE_DRUGS.length} 筆。`,
+        candidates: STORE_DRUGS.slice(0, 5).map(d => ({ name: d.zhName || d.alias, score: 100 })),
+        brandsByDb: { "本店常用": sampleNames }
+      });
+    };
+
+    const _baseRenderDetailCard = renderDetailCard;
+    renderDetailCard = function(drug, liveMeta = null) {
+      _baseRenderDetailCard(drug, liveMeta);
+      const activeAuditId = searchInput.dataset.currentAuditId || ("detail-" + Date.now());
+      const existing = auditEntries.find(x => x.id === activeAuditId);
+      const drugLabel = drug.zhName || drug.alias || drug.enName || "未命名品項";
+      const prevSummary = existing ? existing.summary.replace(/\s*線上公開 API 進行中\.\.\.$/, "") : "";
+      upsertAuditEntry(activeAuditId, {
+        title: existing ? existing.title : `確認藥品「${drugLabel}」`,
+        summary: `${prevSummary ? prevSummary + " " : ""}目前已點選確認「${drugLabel}」（健保碼：${drug.nhiCode || "待核對"}）。`.trim()
+      });
+    };
+
+    const _baseRunLiveOnlineLookup = runLiveOnlineLookup;
+    runLiveOnlineLookup = async function(rawQuery) {
+      const q = (rawQuery || "").trim();
+      const activeAuditId = searchInput.dataset.currentAuditId || ("live-" + Date.now());
+      await _baseRunLiveOnlineLookup(rawQuery);
+
+      const liveBox = document.getElementById("liveLookupResult");
+      const text = liveBox ? (liveBox.innerText || "") : "";
+
+      // 1) 擷取維基百科商品名/詞條
+      let wikiBrands = [];
+      const wikiMatch = text.match(/中文背景摘要[：:]\s*([^\n—]+)/);
+      if (wikiMatch) {
+        const wBlock = wikiMatch[1];
+        const titlePart = (wBlock.split("：")[0] || "").trim();
+        if (titlePart) wikiBrands.push(titlePart);
+        const parenMatches = wBlock.match(/[（(]([^）)]+)[）)]/g) || [];
+        for (const pm of parenMatches) {
+          pm.replace(/[（）()]/g, "").split(/[,、/／;；]+/).forEach(t => {
+            const clean = t.trim();
+            if (clean && clean.length <= 35 && !wikiBrands.includes(clean)) wikiBrands.push(clean);
+          });
+        }
+      }
+
+      // 2) 擷取 RxNorm 相關品項 / 推測英文
+      let rxBrands = [];
+      const rxMatch = text.match(/RxNorm 相關品項[：:]\s*([^\n]+)/);
+      if (rxMatch) {
+        rxMatch[1].split("｜").forEach(s => {
+          const t = s.trim();
+          if (t && !rxBrands.includes(t)) rxBrands.push(t);
+        });
+      }
+      const guessMatch = text.match(/推測對應英文[：:]\s*([^）\n]+)/);
+      if (guessMatch) {
+        guessMatch[1].split("/").forEach(s => {
+          const t = s.trim();
+          if (t && !rxBrands.includes(t)) rxBrands.push(t);
+        });
+      }
+
+      // 3) 擷取 OpenFDA 英文商品名 (FDA)
+      let fdaBrands = [];
+      const fdaBrandMatch = text.match(/英文商品名 \(FDA\)[：:]\s*([^\n]+)/);
+      if (fdaBrandMatch && !fdaBrandMatch[1].includes("未標示")) {
+        fdaBrandMatch[1].split("、").forEach(s => {
+          const t = s.trim();
+          if (t && !fdaBrands.includes(t)) fdaBrands.push(t);
+        });
+      }
+
+      // 補充：若 RxNorm 有英文詞但 OpenFDA 未抓到，也嘗試向 OpenFDA 查一次 brand_name 清單（最多 5 個商品名）
+      if (fdaBrands.length === 0 && rxBrands.length > 0) {
+        try {
+          const probe = encodeURIComponent(rxBrands[0].split(" ")[0]);
+          const r = await fetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${probe}"&limit=5`);
+          if (r.ok) {
+            const d = await r.json();
+            const set = new Set();
+            for (const item of (d.results || [])) {
+              for (const bn of (item.openfda?.brand_name || [])) {
+                if (bn && set.size < 8) set.add(bn);
+              }
+            }
+            fdaBrands = [...set];
+          }
+        } catch (e) {}
+      }
+
+      const hasWiki = wikiBrands.length > 0 || text.includes("中文背景摘要");
+      const hasRx = rxBrands.length > 0;
+      const hasFda = fdaBrands.length > 0 || text.includes("英文學名 (FDA)");
+
+      dbLatestStatus.wiki = {
+        state: hasWiki ? "hit" : "miss",
+        brands: wikiBrands.slice(0, 6),
+        detail: hasWiki ? "已由中文維基百科取得詞條／別名" : `中文維基百科未直接命中「${q}」`
+      };
+      dbLatestStatus.rxnav = {
+        state: hasRx ? "hit" : "miss",
+        brands: rxBrands.slice(0, 6),
+        detail: hasRx ? "已由 NIH RxNorm 取得相關藥名" : `NIH RxNorm 未直接回傳「${q}」`
+      };
+      dbLatestStatus.openfda = {
+        state: hasFda ? "hit" : "miss",
+        brands: fdaBrands.slice(0, 8),
+        detail: hasFda ? "已由 OpenFDA 仿單比對商品名" : `OpenFDA 未直接回傳「${q}」商品名`
+      };
+
+      const existing = auditEntries.find(x => x.id === activeAuditId);
+      const mergedBrandsByDb = {
+        ...(existing?.brandsByDb || {}),
+        "維基百科": wikiBrands.slice(0, 4),
+        "RxNorm": rxBrands.slice(0, 4),
+        "OpenFDA": fdaBrands.slice(0, 5)
+      };
+
+      const apiSummary = `線上比對完成：維基百科=${wikiBrands.join("/") || "無"}；RxNorm=${rxBrands.join("/") || "無"}；OpenFDA 商品名=${fdaBrands.join("、") || "無"}。院所網頁請點選上方連結核對。`;
+      if (existing) {
+        const cleanBase = existing.summary.replace(/\s*線上公開 API 進行中\.\.\.$/, "");
+        upsertAuditEntry(activeAuditId, {
+          summary: `${cleanBase} ${apiSummary}`.trim(),
+          brandsByDb: mergedBrandsByDb
+        });
+      } else {
+        upsertAuditEntry(activeAuditId, {
+          title: `線上比對「${q}」`,
+          databases: ["中文維基百科 API", "NIH RxNorm API", "OpenFDA 藥品仿單 API", "院所／官方網頁"],
+          summary: apiSummary,
+          candidates: [],
+          brandsByDb: mergedBrandsByDb
+        });
+      }
+    };
+
+    renderAuditPills();
+    renderAuditBrandMatrix();
+    renderAuditLogs();
+
+
   </script>
 </body>
 </html>
