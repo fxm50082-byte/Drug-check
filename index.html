@@ -4,24 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="西藥防呆查詢" />
-  <title>台灣口服西藥查詢</title>
+  <meta name="apple-mobile-web-app-title" content="全品項商品名反查" />
+  <title>備援藥品商品名反查（含店內有標記）</title>
   <style>
     :root {
-      --bg: #f5f7fa;
+      --bg: #f4f6f8;
       --card: #ffffff;
-      --text: #1a202c;
-      --muted: #5a6578;
+      --text: #111827;
+      --muted: #6b7280;
       --primary: #0f766e;
-      --primary-light: #e6f4f1;
-      --warn-bg: #fff8eb;
-      --warn-border: #f59e0b;
-      --warn-text: #92400e;
-      --border: #e2e8f0;
-      --star: #d97706;
-      --star-bg: #fef3c7;
-      --radius: 14px;
+      --primary-light: #f0fdfa;
+      --has-bg: #fef3c7;
+      --has-text: #92400e;
+      --has-border: #f59e0b;
+      --border: #e5e7eb;
+      --radius: 12px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -29,1170 +26,624 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding-bottom: 48px;
       line-height: 1.5;
-      padding-bottom: 40px;
     }
     header {
       background: var(--primary);
       color: #fff;
-      padding: 16px 16px 14px;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      opacity: 0.9;
-    }
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    header h1 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    header p { margin: 2px 0 0; font-size: 0.76rem; opacity: 0.92; }
+
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; }
     .search-box {
       background: var(--card);
-      border-radius: var(--radius);
-      padding: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .input-wrap input {
-      width: 100%;
+    .input-row { position: relative; display: flex; gap: 8px; }
+    .input-row input {
+      flex: 1;
       font-size: 16px;
-      padding: 12px 38px 12px 14px;
+      padding: 11px 36px 11px 12px;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
       outline: none;
-      background: #f8fafc;
-      color: var(--text);
     }
-    .input-wrap input:focus {
-      border-color: var(--primary);
-      background: #fff;
-    }
+    .input-row input:focus { border-color: var(--primary); }
     .clear-btn {
       position: absolute;
-      right: 10px;
-      background: #cbd5e1;
-      color: #fff;
-      border: none;
-      border-radius: 50%;
+      right: 84px;
+      top: 50%;
+      transform: translateY(-50%);
       width: 22px;
       height: 22px;
-      font-size: 13px;
+      border-radius: 50%;
+      border: none;
+      background: #cbd5e1;
+      color: #fff;
+      font-size: 12px;
       cursor: pointer;
       display: none;
       align-items: center;
       justify-content: center;
-    }
-    .action-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
     }
     .btn {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 10px 6px;
       border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
-      text-align: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+      white-space: nowrap;
     }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .btn-common {
-      background: var(--star-bg);
-      color: #92400e;
-      border-color: #fcd34d;
-    }
-    .btn:active { opacity: 0.85; transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-has { background: var(--has-bg); color: var(--has-text); border-color: #fcd34d; }
+    .sub-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .sub-actions .btn { flex: 1; font-size: 0.84rem; padding: 8px 10px; }
 
-    .alert-box {
-      margin-top: 12px;
-      padding: 11px 13px;
+    .status-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: var(--warn-bg);
-      border-left: 4px solid var(--warn-border);
-      color: var(--warn-text);
+      background: var(--primary-light);
+      border: 1px solid #99f6e4;
+      color: #115e59;
       font-size: 0.86rem;
-    }
-    .alert-box strong { display: block; margin-bottom: 2px; }
-
-    .ocr-panel {
+      font-weight: 600;
       display: none;
+    }
+
+    .summary-card {
       margin-top: 12px;
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--primary);
       border-radius: var(--radius);
-      padding: 12px;
+      padding: 13px 14px;
     }
-    .ocr-panel.active { display: block; }
-    .ocr-status { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
-    .ocr-tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .token-chip {
-      background: var(--primary-light);
+    .summary-title {
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--primary);
-      border: 1px solid #99f6e4;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .ing-main {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .dose-sub {
+      margin-top: 4px;
+      font-size: 0.88rem;
+      color: #374151;
     }
 
-    .section-title {
-      margin: 16px 2px 8px;
-      font-size: 0.86rem;
+    .section-hdr {
+      margin: 14px 2px 8px;
+      font-size: 0.85rem;
       font-weight: 700;
-      color: var(--muted);
+      color: #374151;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .candidate-list {
+    .brand-grid {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
-    .cand-item {
+    .brand-item {
       background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .cand-item.selected {
-      border-color: var(--primary);
-      background: var(--primary-light);
+    .brand-item.in-store {
+      background: #fffbeb;
+      border: 1.5px solid var(--has-border);
     }
-    .cand-main { flex: 1; min-width: 0; }
-    .cand-title {
+    .brand-left { min-width: 0; flex: 1; }
+    .brand-name {
+      font-size: 0.96rem;
       font-weight: 700;
-      font-size: 0.98rem;
       color: var(--text);
       word-break: break-word;
     }
-    .cand-sub {
+    .brand-meta {
       font-size: 0.8rem;
       color: var(--muted);
       margin-top: 2px;
     }
-    .badge-star {
-      display: inline-block;
-      background: var(--star-bg);
-      color: var(--star);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-    .badge-pending {
-      display: inline-block;
-      background: #f1f5f9;
-      color: #475569;
-      font-size: 0.72rem;
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-left: 4px;
-    }
-
-    .detail-card {
-      margin-top: 12px;
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1.5px solid var(--primary);
-      overflow: hidden;
-      box-shadow: 0 4px 14px rgba(15,118,110,0.08);
-    }
-    .detail-header {
-      background: var(--primary-light);
-      padding: 12px 14px;
-      border-bottom: 1px solid #ccebe6;
-    }
-    .detail-header h2 {
-      margin: 4px 0 0;
-      font-size: 1.08rem;
-      color: #0f172a;
-    }
-    table.info-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    table.info-table th, table.info-table td {
-      padding: 10px 13px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: top;
-    }
-    table.info-table th {
-      width: 31%;
-      color: var(--muted);
-      font-weight: 600;
-      background: #fafbfc;
-    }
-    table.info-table tr:last-child th, table.info-table tr:last-child td {
-      border-bottom: none;
-    }
-    .uncertain {
-      color: #b45309;
-      font-style: italic;
-    }
-    .source-links a {
-      display: inline-block;
-      margin: 2px 8px 2px 0;
-      color: var(--primary);
-      font-weight: 600;
-      text-decoration: underline;
-      font-size: 0.84rem;
-    }
-
-    .ext-search-card {
-      margin-top: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px;
-    }
-    .ext-search-card h3 {
-      margin: 0 0 6px;
-      font-size: 0.95rem;
-    }
-    .ext-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .ext-link {
-      text-decoration: none;
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      padding: 8px 11px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-    .live-api-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.85rem;
-    }
-
-    .live-status { color: var(--primary); font-weight: 600; padding: 6px 0; }
-    .live-empty { color: var(--muted); background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
-    .live-card { border: 1.5px solid #0284c7; border-radius: 10px; overflow: hidden; margin-top: 6px; background: #fff; }
-    .live-card-head { background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 0.82rem; padding: 8px 12px; border-bottom: 1px solid #bae6fd; }
-
-    .disclaimer {
-      margin-top: 18px;
+    .badge-has {
+      background: var(--has-bg);
+      color: var(--has-text);
+      border: 1px solid #fcd34d;
       font-size: 0.76rem;
-      color: var(--muted);
-      text-align: center;
-      padding: 0 8px;
-    }
-  
-    .audit-card {
-      margin-top: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px;
-    }
-    .audit-card h3 {
-      margin: 0 0 6px;
-      font-size: 0.95rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .audit-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .db-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .db-pill {
-      font-size: 0.78rem;
-      padding: 4px 8px;
+      font-weight: 800;
+      padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: #334155;
-    }
-    .db-pill.hit {
-      background: var(--primary-light);
-      border-color: #99f6e4;
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .db-pill.miss {
-      background: #fff8eb;
-      border-color: #fde68a;
-      color: #92400e;
-    }
-    .audit-log-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
-      background: #fcfcfd;
-      font-size: 0.82rem;
-    }
-    .audit-log-item:last-child { margin-bottom: 0; }
-    .audit-log-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-    .audit-log-meta {
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 500;
       white-space: nowrap;
     }
-    .audit-log-body {
-      color: #334155;
-      line-height: 1.45;
-    }
-    .audit-clear-btn {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 3px 8px;
-      font-size: 0.76rem;
-      cursor: pointer;
+    .badge-src {
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 0.73rem;
       font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
-  
-    .db-result-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .db-source-row {
+    .tw-lookup-box {
+      margin-top: 14px;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      background: #f8fafc;
-      font-size: 0.82rem;
+      border-radius: var(--radius);
+      padding: 12px 13px;
     }
-    .db-source-row.is-hit {
-      background: #f0fdfa;
-      border-color: #99f6e4;
-    }
-    .db-source-row.is-miss {
-      background: #fffbeb;
-      border-color: #fde68a;
-    }
-    .db-source-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
+    .tw-lookup-box h3 {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
       color: #0f172a;
-      margin-bottom: 3px;
     }
-    .db-brand-line {
-      color: var(--primary);
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .db-brand-empty {
+    .tw-lookup-box p {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
       color: var(--muted);
-      font-style: italic;
-      margin-top: 2px;
     }
-    .db-mini-links {
-      margin-top: 5px;
+    .ext-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
-    .db-mini-links a {
-      font-size: 0.76rem;
-      color: var(--primary);
+    .ext-links a {
+      text-decoration: none;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 600;
-      text-decoration: underline;
     }
-
+    .muted { color: var(--muted); font-style: italic; }
   </style>
 </head>
 <body>
   <header>
-    <h1>台灣口服西藥查詢</h1>
-    <p>藥局日常調劑防呆輔助｜本店常用優先＋即時網路查詢</p>
+    <h1>備援藥品商品名反查</h1>
+    <p>輸入任何商品名或成分 → 自動反查所有同成分商品名＆劑量，並標記「★ 店內有」</p>
   </header>
 
-  <div class="container">
+  <div class="wrap">
     <div class="search-box">
-      <div class="input-wrap">
-        <input id="searchInput" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-               placeholder="輸入中文商品名、英文商品名、學名或健保代碼" />
+      <div class="input-row">
+        <input id="qInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               placeholder="輸入任意藥名或成分（例：Amlodipine、脈優、普拿疼、Celecoxib）" />
         <button id="clearBtn" class="clear-btn" aria-label="清除">✕</button>
+        <button id="searchBtn" class="btn btn-primary">查詢</button>
       </div>
-      <div class="action-bar">
-        <button id="btnSearch" class="btn btn-primary">🔍 搜尋藥品</button>
-        <button id="btnOcr" class="btn">📷 拍攝處方</button>
-        <button id="btnCommon" class="btn btn-common">★ 本店常用</button>
+      <div class="sub-actions">
+        <button id="btnShowStore" class="btn btn-has">★ 檢視店內常用清單</button>
+        <button id="btnOcr" class="btn">📷 拍處方抓藥名</button>
       </div>
-      <input id="ocrFileInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+      <input id="ocrFile" type="file" accept="image/*" capture="environment" style="display:none;" />
     </div>
 
-    <!-- 瀏覽器端處方 OCR 面板（不儲存照片、不傳送個資） -->
-    <div id="ocrPanel" class="ocr-panel">
-      <div id="ocrStatus" class="ocr-status">準備進行本機端文字辨識（處方照片不會上傳或儲存）...</div>
-      <div id="ocrTokens" class="ocr-tokens"></div>
+    <div id="ocrChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+    <div id="statusBanner" class="status-banner"></div>
+    <div id="summaryArea"></div>
+
+    <div id="listHeader" class="section-hdr" style="display:none;">
+      <span id="listTitle">對應商品名清單</span>
+      <span id="listCount"></span>
     </div>
+    <div id="brandList" class="brand-grid"></div>
 
-    <!-- 防呆提醒區 -->
-    <div id="guardAlert" class="alert-box" style="display:none;"></div>
-
-    <!-- 候選清單區 -->
-    <div id="listSection" style="display:none;">
-      <div class="section-title">
-        <span id="listTitle">候選藥品清單</span>
-        <span id="listCount"></span>
-      </div>
-      <div id="candidateList" class="candidate-list"></div>
-    </div>
-
-    <!-- 單一確認後之詳細資料卡 -->
-    <div id="detailArea"></div>
-
-    <!-- 非本店常用藥物：即時網路與公開權威來源查詢 -->
-    <div id="extSearchArea"></div>
-
-        <!-- 網頁最下方：比對過的資料庫與比對結果 -->
-    <div id="auditSection" class="audit-card">
-      <h3>
-        <span>📋 比對過的資料庫與比對結果</span>
-        <button id="btnClearAudit" type="button" class="audit-clear-btn">清除紀錄</button>
-      </h3>
-      <div class="audit-sub">顯示各資料庫針對目前查詢比對到的<strong>商品名</strong>與結果狀態，並保留歷程紀錄。</div>
-      <div id="auditDbPills" class="db-pills"></div>
-      <div id="auditDbBrandMatrix" class="db-result-grid"></div>
-      <div id="auditLogList"></div>
-    </div>
-
-    <div class="disclaimer">
-      本網頁為藥品名稱辨識與查詢防呆輔助工具，非完整臨床用藥安全審核系統。查無資料或未核對項目均明確標示，不自動編造。
-    </div>
+    <div id="twLookupArea"></div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. 本店常用藥品資料（同步自 Google 試算表：本店常用 ＋ 手寫常用核對）
+    // 1. 你的手寫表單（僅作「★ 店內有」標記比對用，不限制查詢範圍）
     // =========================================================================
-    const STORE_DRUGS = [{"isStoreCommon": true, "verified": true, "zhName": "「杏輝」美必胃膜衣錠135毫克（鹽酸美比非寧）", "enName": "Mebever F.C. Tablets 135 mg “Sinphar”", "genericName": "Mebeverine hydrochloride 135 mg", "ingredientStrength": "Mebeverine hydrochloride 135 mg／膜衣錠", "nhiCode": "AC395841G0、AC39584100", "license": "衛署藥製字第039584號", "manufacturer": "杏輝", "alias": "美必胃", "status": "品項已配對，待核對包裝", "appearance": "藥錠本身為橘色（店內確認）", "examples": "克腸平膜衣錠 135 mg（Colonil）", "mechanism": "", "indication": "", "sources": [{"label": "來源一（官方／廠商資料）", "url": "https://www.sinphar.com/product?cls=2&cls2=8&cls3=69&id=238"}, {"label": "來源二（仿單／醫療機構資料）", "url": "https://806.ngh.com.tw/ph/med_web/uploads/import/efiles/OMEBV.pdf"}]}, {"isStoreCommon": true, "verified": true, "zhName": "「華興」慕潰平膜衣錠（每斯克）", "enName": "Muquapin F.C. Tablets “H.S.”", "genericName": "N-Methylscopolamine methylsulfate 1 mg", "ingredientStrength": "N-Methylscopolamine methylsulfate 1 mg／膜衣錠", "nhiCode": "AC19263100", "license": "衛署藥製字第019263號", "manufacturer": "華興", "alias": "每斯克", "status": "已依店內提供健保碼配對", "appearance": "散裝膜衣錠，綠蓋白罐（店內描述）", "examples": "達胃寧錠、胃適可錠、喜胃舒錠", "mechanism": "", "indication": "", "sources": [{"label": "來源一（官方／廠商資料）", "url": "https://bijia.tw/drugs/methscopolamine-methylsulfate"}, {"label": "來源二（仿單／醫療機構資料）", "url": "https://mcp.fda.gov.tw/im_detail_pdf/%E8%A1%9B%E7%BD%B2%E8%97%A5%E8%A3%BD%E5%AD%97%E7%AC%AC019263%E8%99%9F"}]}, {"isStoreCommon": true, "verified": true, "zhName": "「杏輝」利克痛錠（乙醯胺酚）", "enName": "Lactam Tablets \"Sinphar\" (Acetaminophen)", "genericName": "Acetaminophen 500 mg", "ingredientStrength": "Acetaminophen 500 mg／錠", "nhiCode": "A022122100", "license": "衛署藥製字第022122號", "manufacturer": "杏輝", "alias": "杏輝利克痛錠", "status": "已依店內確認與官方資料配對，待核對包裝", "appearance": "", "examples": "普拿疼（Panadol）、力停疼錠", "mechanism": "", "indication": "", "sources": [{"label": "來源一（官方／廠商資料）", "url": "https://www.sinphar.com.tw/product?cls=1&cls2=4&cls3=20&id=222"}, {"label": "來源二（仿單／醫療機構資料）", "url": "https://www.csh.org.tw/into/pharm/DESC/PANA.pdf"}]}, {"isStoreCommon": true, "verified": true, "zhName": "保栓通", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "保栓通", "status": "已由店內確認為常用，待核對官方許可證與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": true, "zhName": "泰克胃通", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "泰克胃通", "status": "已由店內確認為常用，待核對官方許可證與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": true, "zhName": "特習敏ＣＴＭ", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "特習敏ＣＴＭ（特敏習）", "status": "已由店內確認為常用，待核對官方許可證與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "活路利淨", "enName": "D Harnalidge D", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "活路利淨 D Harnalidge D", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "好悅您", "enName": "Hyzaar", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "好悅您 Hyzaar", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "加斯克兒", "enName": "Kascoal", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "加斯克兒 Kascoal", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "克潰寧", "enName": "K.B.T", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "克潰寧 K.B.T", "status": "優先核對｜K.B.T. 對應克瀉寧錠，請核字", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "戀多眠", "enName": "Lendormin 0.25mg", "genericName": "", "ingredientStrength": "", "nhiCode": "BC25713100", "license": "", "manufacturer": "", "alias": "戀多眠 Lendormin 0.25mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "力清之", "enName": "Livalo", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "力清之 Livalo", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "強生 甲硫嗎唑", "enName": "Methimazole", "genericName": "", "ingredientStrength": "", "nhiCode": "AC501821G0", "license": "", "manufacturer": "", "alias": "強生 甲硫嗎唑 Methimazole", "status": "優先核對｜強生甲硫嗎唑與利甲分列", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "利甲", "enName": "Lica", "genericName": "", "ingredientStrength": "", "nhiCode": "AC042211G0", "license": "", "manufacturer": "", "alias": "利甲 Lica", "status": "優先核對｜瑞士利甲與強生甲硫嗎唑分列", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "彌可保250", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "彌可保250", "status": "單位待核｜仿單 250 µg ＝ 0.25 mg／粒。店內原稱僅供搜尋，勿作劑量。", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "彌可保500", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "彌可保500", "status": "單位待核｜仿單 500 µg ＝ 0.5 mg／粒。店內原稱僅供搜尋，勿作劑量。", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "耐適恩", "enName": "Nexium 40mg", "genericName": "", "ingredientStrength": "", "nhiCode": "BC23221100", "license": "", "manufacturer": "", "alias": "耐適恩 Nexium 40mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "恆脈循", "enName": "30mg", "genericName": "", "ingredientStrength": "", "nhiCode": "AC57219100", "license": "", "manufacturer": "", "alias": "恆脈循 30mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "脈優", "enName": "Norvasc 5mg", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "脈優 Norvasc 5mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "僕樂彼", "enName": "Polupi", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "僕樂彼 Polupi", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "胃明朗", "enName": "Promeran", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "胃明朗 Promeran", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "利福全", "enName": "Rivotril", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "利福全 Rivotril", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "保幽樂", "enName": "Biozole", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "保幽樂 Biozole", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "潰寧", "enName": "Omezol", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "潰寧 Omezol", "status": "優先核對｜候選為瘍寧膠囊", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "潰康", "enName": "Panzolec", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "潰康 Panzolec", "status": "優先核對｜候選為瘍康腸溶膜衣錠，請確認劑型", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "寶肝適", "enName": "Bokenshi", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "寶肝適 Bokenshi", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "血迅", "enName": "Trand", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "血迅 Trand", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "立克糖", "enName": "Glucomin", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "立克糖 Glucomin", "status": "優先核對｜候選為立克醣", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "糖倍平", "enName": "Trajenta Duo 2.5/850", "genericName": "", "ingredientStrength": "", "nhiCode": "BC25792100", "license": "", "manufacturer": "", "alias": "糖倍平 Trajenta Duo 2.5/850 糖被平", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "高糖優美", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "高糖優美", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "釋多糖", "enName": "Xigduo XR", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "釋多糖 Xigduo XR", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "妙力", "enName": "Biotase", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "妙力 Biotase", "status": "優先核對｜Biotase 對應妙化錠，核對中文", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "冠脂妥", "enName": "Crestor 10", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "冠脂妥 Crestor 10", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "立普妥", "enName": "Lipitor", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "立普妥 Lipitor", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "理脂", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "理脂", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "脂瑞妥", "enName": "10/10", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "脂瑞妥 10/10", "status": "優先核對｜手寫比例疑似 10/10", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "安定文", "enName": "0.5mg", "genericName": "", "ingredientStrength": "", "nhiCode": "BC187411G0", "license": "", "manufacturer": "", "alias": "安定文 0.5mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "貝樂克", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "貝樂克", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "伯基", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "伯基", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "脂脈優", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "脂脈優", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "卡菲蒂羅", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "卡菲蒂羅", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "昂特欣", "enName": "Eltroxin 50mcg", "genericName": "", "ingredientStrength": "", "nhiCode": "BC25533100", "license": "", "manufacturer": "", "alias": "昂特欣 Eltroxin 50mcg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "艾斯樂", "enName": "ESZO", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "艾斯樂 ESZO", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "法瑪錠", "enName": "Famotidine", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "法瑪錠 Famotidine", "status": "優先核對｜請核對法瑪鎮或其他品牌", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "福避痛", "enName": "Feburic", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "福避痛 Feburic", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "脂福", "enName": "Gemd 300", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "脂福 Gemd 300", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "舒胃達", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "舒胃達", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "樂滅咳", "enName": "Romicon-A", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "樂滅咳 Romicon-A", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "欲伏炎", "enName": "Yonfupharm", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "欲伏炎 Yonfupharm 欲伏炎", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "達克芬", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "達克芬", "status": "優先核對｜劑型未明，不套用栓劑資料", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "舒肌痛", "enName": "Cyma", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "舒肌痛 Cyma", "status": "優先核對｜手寫兩處。Cyma 是肌鬆，Soma 是舒肌痛；請確認是否兩種", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "活嘔寧", "enName": "Roumin", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "活嘔寧 Roumin", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "宜某莉", "enName": "Loperamide", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "宜某莉 Loperamide", "status": "優先核對｜疑似宜莫痢，核對廠商", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "得喜胃通", "enName": "Dexilant DR", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "得喜胃通 Dexilant DR 德喜為通", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "強生 便通樂", "enName": "Johnlax", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "強生 便通樂 Johnlax", "status": "優先核對｜Johnlax 是通便樂腸溶錠，與 Through 分列", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "便通樂", "enName": "Through", "genericName": "", "ingredientStrength": "", "nhiCode": "A037697100", "license": "", "manufacturer": "", "alias": "便通樂 Through", "status": "優先核對｜Through 是便通樂，與 Johnlax 分列", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "加司朗", "enName": "Gaslan", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "加司朗 Gaslan", "status": "優先核對｜Gaslan 對應加斯朗", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "希樂葆", "enName": "Celebrex", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "希樂葆 Celebrex", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "賜福利欣", "enName": "Cephalexin", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "賜福利欣 Cephalexin 賜福利新（候選：賜福力欣）", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "康肯", "enName": "Concor 5mg", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "康肯 Concor 5mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "康肯", "enName": "Concor 1.25mg", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "康肯 Concor 1.25mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "帝拔癲", "enName": "Depakine", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "帝拔癲 Depakine", "status": "優先核對｜確認錠劑或口服液及釋放形式", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "得百利寧", "enName": "Depyretin", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "得百利寧 Depyretin", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "謙代蜜", "enName": "Diamin", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "謙代蜜 Diamin", "status": "優先核對｜代蜜或代蜜 MR，確認釋放形式", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "大安源", "enName": "Diapine 2mg", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "大安源 Diapine 2mg", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "敵芬尼朵", "enName": "Diphenidol", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "敵芬尼朵 Diphenidol", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "可迅", "enName": "Doxaban XL", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "可迅 Doxaban XL", "status": "優先核對｜英文候選 Doxaben XL", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "福適佳", "enName": "Forxiga", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "福適佳 Forxiga", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "內胃朗", "enName": "Newedon", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "內胃朗 Newedon 內為朗", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "胃汝莎", "enName": "Weymosa", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "胃汝莎 Weymosa", "status": "優先核對｜候選為胃沒莎，核對中文", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "腸必寧", "enName": "Otilonium", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "腸必寧 Otilonium", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "胃利贊", "enName": "Welizen", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "胃利贊 Welizen", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "井田 去脂", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "井田 去脂", "status": "優先核對｜疑似井田去脂醇，核對全名", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "歐克胃", "enName": "OK We", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "歐克胃 OK We", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "鳳梨酵素", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "鳳梨酵素", "status": "優先核對｜需品牌及酵素單位", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "Diovan 80", "enName": "Diovan 80", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "Diovan 80", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "Diovan 160", "enName": "Diovan 160", "genericName": "", "ingredientStrength": "", "nhiCode": "B023374100", "license": "", "manufacturer": "", "alias": "Diovan 160", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "Exforge 160", "enName": "Exforge 160", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "Exforge 160", "status": "優先核對｜僅列 160，需確認另一成分含量", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "暢血循", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "暢血循", "status": "優先核對｜字序不明，請核對完整商品名", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "韋立得", "enName": "Vemlidy", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "韋立得 Vemlidy", "status": "待核實品｜請核對廠牌、規格與包裝", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "維他葡萄鐵", "enName": "Ferrous-Gluco", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "維他葡萄鐵 Ferrous-Gluco", "status": "優先核對｜疑似維他葡萄糖鐵，請確認是否 Gluco-B", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "恩排糖", "enName": "Jardiance", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "恩排糖 Jardiance 恩排糖", "status": "待核實品｜Empagliflozin，規格待核", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "Fenoterol", "enName": "Fenoterol", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "Fenoterol fenoterol", "status": "待核實品｜學名，未指定商品及劑型", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}, {"isStoreCommon": true, "verified": false, "zhName": "利定痛", "enName": "", "genericName": "", "ingredientStrength": "", "nhiCode": "", "license": "", "manufacturer": "", "alias": "利定痛 立定痛", "status": "優先核對｜店內確認名稱，待確認英文或健保碼", "appearance": "", "examples": "", "mechanism": "", "indication": "", "sources": []}];
-
-    // =========================================================================
-    // 2. 通用中英文模糊搜尋引擎（字形、近音、換位與編輯距離，不寫死特定案例）
-    // =========================================================================
-    // 常見藥名音近/形近字根正規化表（通用字音群組映射）
-    const PHONETIC_GROUPS = [
-      "利立力理里麗歷勵粒",
-      "定錠訂頂鼎",
-      "痛疼通同統筒",
-      "德得",
-      "喜息希西吸悉惜",
-      "為胃味衛位未畏謂",
-      "特",
-      "敏",
-      "習",
-      "糖醣唐堂",
-      "倍被貝備背",
-      "平評瓶屏憑",
-      "賜四似寺思司絲",
-      "福服伏復副富",
-      "新欣心辛薪馨",
-      "欲裕遇癒育預",
-      "炎言嚴研延顏",
-      "內",
-      "朗浪郎廊",
-      "保寶飽堡報",
-      "栓酸宣",
-      "泰太態",
-      "克客刻可科顆",
-      "潰胃",
-      "寧凝甯",
-      "康慷抗",
-      "優幽憂悠",
-      "舒疏輸書殊",
-      "肌激機基積",
-      "達大答搭",
-      "芬分紛粉",
-      "脈麥賣邁",
-      "循旬巡尋",
-      "安按氨",
-      "文穩紋聞",
-      "脂止支知枝",
-      "妥",
-      "普譜撲",
-      "樂",
-      "滅",
-      "咳",
-      "宜醫依儀",
-      "果",
-      "莉",
-      "便變遍辨",
-      "司斯思私",
-      "希",
-      "葆",
-      "帝第弟遞",
-      "拔",
-      "癲",
-      "百佰柏伯",
-      "代帶待戴",
-      "蜜密秘",
-      "源原元園員",
-      "敵滴迪",
-      "朵",
-      "迅訊訓遜",
-      "適",
-      "佳家加嘉",
-      "美每梅枚",
-      "必畢避閉壁",
-      "沒",
-      "莎沙紗",
-      "腸常長場",
-      "贊讚",
-      "歐偶嘔",
-      "暢倡唱",
-      "血",
-      "韋維圍惟",
-      "鐵",
-      "活",
-      "路",
-      "淨靜敬鏡",
-      "好",
-      "悅",
-      "您",
-      "加",
-      "兒",
-      "瀉",
-      "戀",
-      "多",
-      "眠",
-      "清",
-      "之",
-      "強",
-      "甲",
-      "硫",
-      "嗎",
-      "唑",
-      "彌",
-      "耐",
-      "恩",
-      "恆",
-      "僕",
-      "彼",
-      "明",
-      "全",
-      "每",
-      "斯",
-      "慕",
-      "平",
-      "排"
+    const STORE_COMMON_LIST = [
+      "美必胃", "Mebever", "慕潰平", "Muquapin", "利克痛", "Lactam",
+      "保栓通", "Plavix", "泰克胃通", "Takepron", "特習敏", "特敏習",
+      "活路利淨", "Harnalidge", "好悅您", "Hyzaar", "加斯克兒", "Kascoal",
+      "克潰寧", "K.B.T", "戀多眠", "Lendormin", "力清之", "Livalo",
+      "強生甲硫嗎唑", "Methimazole", "利甲", "Lica", "彌可保", "Methycobal",
+      "耐適恩", "Nexium", "恆脈循", "脈優", "Norvasc", "僕樂彼", "Polupi",
+      "胃明朗", "Promeran", "利福全", "Rivotril", "保幽樂", "Biozole",
+      "潰寧", "Omezol", "潰康", "Panzolec", "寶肝適", "Bokenshi",
+      "血迅", "Trand", "立克糖", "Glucomin", "糖倍平", "Trajenta Duo",
+      "高糖優美", "釋多糖", "Xigduo", "妙力", "Biotase", "冠脂妥", "Crestor",
+      "立普妥", "Lipitor", "理脂", "脂瑞妥", "安定文", "Ativan",
+      "貝樂克", "Baraclude", "伯基", "Bokey", "脂脈優", "卡菲蒂羅",
+      "昂特欣", "Eltroxin", "艾斯樂", "ESZO", "法瑪錠", "Famotidine",
+      "福避痛", "Feburic", "脂福", "Gemd", "舒胃達", "樂滅咳", "Romicon",
+      "欲伏炎", "Yonfupharm", "達克芬", "舒肌痛", "Cyma", "活嘔寧", "Roumin",
+      "宜某莉", "Loperamide", "得喜胃通", "Dexilant", "便通樂", "Johnlax", "Through",
+      "加司朗", "Gaslan", "希樂葆", "Celebrex", "賜福利欣", "Cephalexin",
+      "康肯", "Concor", "帝拔癲", "Depakine", "得百利寧", "Depyretin",
+      "謙代蜜", "Diamin", "大安源", "Diapine", "敵芬尼朵", "Diphenidol",
+      "可迅", "Doxaban", "Doxaben", "福適佳", "Forxiga", "內胃朗", "Newedon",
+      "胃汝莎", "Weymosa", "腸必寧", "Otilonium", "胃利贊", "Welizen",
+      "井田去脂", "歐克胃", "OK We", "鳳梨酵素", "Bromelain",
+      "Diovan", "得安穩", "Exforge", "易得平", "暢血循", "韋立得", "Vemlidy",
+      "維他葡萄鐵", "Ferrous-Gluco", "恩排糖", "Jardiance", "Fenoterol", "利定痛", "立定痛"
     ];
 
-    const CHAR_TO_GROUP = new Map();
-    PHONETIC_GROUPS.forEach((grp, idx) => {
-      const token = `[G${idx}]`;
-      for (const ch of grp) {
-        if (!CHAR_TO_GROUP.has(ch)) CHAR_TO_GROUP.set(ch, token);
-      }
-    });
+    // 常見台灣藥名對照種子（輔助中文品名與英文成分互轉，網路查到更多時會自動合併）
+    const KNOWN_MAP = [
+      { zh: "美必胃", en: "Mebever", ing: "Mebeverine", dose: "135 mg" },
+      { zh: "慕潰平", en: "Muquapin", ing: "N-Methylscopolamine", dose: "1 mg" },
+      { zh: "利克痛", en: "Lactam", ing: "Acetaminophen", dose: "500 mg" },
+      { zh: "普拿疼", en: "Panadol", ing: "Acetaminophen", dose: "500 mg" },
+      { zh: "得百利寧", en: "Depyretin", ing: "Acetaminophen", dose: "500 mg" },
+      { zh: "保栓通", en: "Plavix", ing: "Clopidogrel", dose: "75 mg" },
+      { zh: "泰克胃通", en: "Takepron", ing: "Lansoprazole", dose: "30 mg" },
+      { zh: "活路利淨", en: "Harnalidge D", ing: "Tamsulosin", dose: "0.2 mg" },
+      { zh: "好悅您", en: "Hyzaar", ing: "Losartan / Hydrochlorothiazide", dose: "50/12.5 mg" },
+      { zh: "加斯克兒", en: "Kascoal", ing: "Dimethylpolysiloxane", dose: "40 mg" },
+      { zh: "戀多眠", en: "Lendormin", ing: "Brotizolam", dose: "0.25 mg" },
+      { zh: "力清之", en: "Livalo", ing: "Pitavastatin", dose: "2 mg" },
+      { zh: "彌可保", en: "Methycobal", ing: "Mecobalamin", dose: "250 mcg / 500 mcg" },
+      { zh: "耐適恩", en: "Nexium", ing: "Esomeprazole", dose: "40 mg" },
+      { zh: "脈優", en: "Norvasc", ing: "Amlodipine", dose: "5 mg" },
+      { zh: "胃明朗", en: "Promeran", ing: "Metoclopramide", dose: "5 mg" },
+      { zh: "利福全", en: "Rivotril", ing: "Clonazepam", dose: "0.5 mg / 2 mg" },
+      { zh: "潰寧", en: "Omezol", ing: "Omeprazole", dose: "20 mg" },
+      { zh: "潰康", en: "Panzolec", ing: "Pantoprazole", dose: "40 mg" },
+      { zh: "血迅", en: "Trand", ing: "Tranexamic acid", dose: "250 mg" },
+      { zh: "立克糖", en: "Glucomin", ing: "Metformin", dose: "500 mg / 850 mg" },
+      { zh: "糖倍平", en: "Trajenta Duo", ing: "Linagliptin / Metformin", dose: "2.5/850 mg" },
+      { zh: "釋多糖", en: "Xigduo XR", ing: "Dapagliflozin / Metformin", dose: "10/1000 mg" },
+      { zh: "冠脂妥", en: "Crestor", ing: "Rosuvastatin", dose: "10 mg" },
+      { zh: "立普妥", en: "Lipitor", ing: "Atorvastatin", dose: "10 mg / 20 mg" },
+      { zh: "安定文", en: "Ativan", ing: "Lorazepam", dose: "0.5 mg" },
+      { zh: "貝樂克", en: "Baraclude", ing: "Entecavir", dose: "0.5 mg" },
+      { zh: "伯基", en: "Bokey", ing: "Aspirin", dose: "100 mg" },
+      { zh: "昂特欣", en: "Eltroxin", ing: "Levothyroxine", dose: "50 mcg / 100 mcg" },
+      { zh: "艾斯樂", en: "ESZO", ing: "Estazolam", dose: "2 mg" },
+      { zh: "福避痛", en: "Feburic", ing: "Febuxostat", dose: "80 mg" },
+      { zh: "脂福", en: "Gemd", ing: "Gemfibrozil", dose: "300 mg" },
+      { zh: "達克芬", en: "Diclofenac", ing: "Diclofenac", dose: "25 mg / 50 mg" },
+      { zh: "得喜胃通", en: "Dexilant", ing: "Dexlansoprazole", dose: "60 mg" },
+      { zh: "希樂葆", en: "Celebrex", ing: "Celecoxib", dose: "200 mg" },
+      { zh: "康肯", en: "Concor", ing: "Bisoprolol", dose: "1.25 mg / 5 mg" },
+      { zh: "帝拔癲", en: "Depakine", ing: "Valproate", dose: "200 mg / 500 mg" },
+      { zh: "謙代蜜", en: "Diamin", ing: "Gliclazide", dose: "80 mg" },
+      { zh: "大安源", en: "Diapine", ing: "Diazepam", dose: "2 mg" },
+      { zh: "可迅", en: "Doxaben XL", ing: "Doxazosin", dose: "4 mg" },
+      { zh: "福適佳", en: "Forxiga", ing: "Dapagliflozin", dose: "10 mg" },
+      { zh: "內胃朗", en: "Newedon", ing: "Domperidone", dose: "10 mg" },
+      { zh: "腸必寧", en: "Otilonium", ing: "Otilonium bromide", dose: "40 mg" },
+      { zh: "得安穩", en: "Diovan", ing: "Valsartan", dose: "80 mg / 160 mg" },
+      { zh: "易得平", en: "Exforge", ing: "Valsartan / Amlodipine", dose: "160/5 mg" },
+      { zh: "韋立得", en: "Vemlidy", ing: "Tenofovir alafenamide", dose: "25 mg" },
+      { zh: "恩排糖", en: "Jardiance", ing: "Empagliflozin", dose: "10 mg / 25 mg" }
+    ];
 
-    function normalizeText(str) {
-      return (str || "")
-        .toLowerCase()
-        .replace(/[「」『』（）()［］\[\]【】"“”'‘’、，,。．.／\/\-－_：:\s ]+/g, "")
-        .replace(/[ａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+    const norm = s => (s || "").toLowerCase().replace(/[\s\-_／\/()（）【】「」‧.,，0-9]+/g, "");
+    const normKeepNum = s => (s || "").toLowerCase().replace(/[\s\-_／\/()（）【】「」‧.,，]+/g, "");
+    const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const STORE_NORM_SET = new Set(STORE_COMMON_LIST.map(norm).filter(x => x.length >= 2));
+
+    function checkInStore(brandName) {
+      const bn = norm(brandName);
+      if (!bn || bn.length < 2) return false;
+      if (STORE_NORM_SET.has(bn)) return true;
+      for (const s of STORE_NORM_SET) {
+        if (s.length >= 3 && (bn.includes(s) || s.includes(bn))) return true;
+      }
+      return false;
     }
 
-    function toPhoneticSignature(str) {
-      const norm = normalizeText(str);
-      let out = [];
-      for (const ch of norm) {
-        out.push(CHAR_TO_GROUP.get(ch) || ch);
-      }
-      return out;
+    function setStatus(msg) {
+      const el = document.getElementById("statusBanner");
+      if (!msg) { el.style.display = "none"; return; }
+      el.style.display = "block";
+      el.textContent = msg;
     }
 
-    // Damerau-Levenshtein 距離（支援相鄰字元對調，例如「特敏習」↔「特習敏」）
-    function damerauLevenshtein(a, b) {
-      const lenA = a.length, lenB = b.length;
-      if (lenA === 0) return lenB;
-      if (lenB === 0) return lenA;
-      const dp = Array.from({ length: lenA + 1 }, () => new Array(lenB + 1).fill(0));
-      for (let i = 0; i <= lenA; i++) dp[i][0] = i;
-      for (let j = 0; j <= lenB; j++) dp[0][j] = j;
-      for (let i = 1; i <= lenA; i++) {
-        for (let j = 1; j <= lenB; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(
-            dp[i - 1][j] + 1,
-            dp[i][j - 1] + 1,
-            dp[i - 1][j - 1] + cost
-          );
-          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-            dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
-          }
-        }
-      }
-      return dp[lenA][lenB];
-    }
+    let searchSeq = 0;
 
-    function scoreField(queryNorm, querySig, targetRaw) {
-      if (!targetRaw) return 0;
-      const targetNorm = normalizeText(targetRaw);
-      if (!targetNorm) return 0;
-
-      // 1. 完全相等
-      if (queryNorm === targetNorm) return 100;
-      // 2. 包含子字串（部分文字搜尋）
-      if (targetNorm.includes(queryNorm)) {
-        return 85 + Math.min(12, Math.round((queryNorm.length / targetNorm.length) * 12));
-      }
-      if (queryNorm.includes(targetNorm) && targetNorm.length >= 2) {
-        return 80;
-      }
-
-      // 3. 近音/形近群組完全或包含比對
-      const targetSig = toPhoneticSignature(targetRaw);
-      const qSigStr = querySig.join("");
-      const tSigStr = targetSig.join("");
-      if (qSigStr === tSigStr) return 92;
-      if (tSigStr.includes(qSigStr) && querySig.length >= 2) return 82;
-
-      // 4. 滑動視窗近音編輯距離（支援字序顛倒如 特敏習->特習敏、錯字如 立定痛->利定痛/利克痛）
-      let bestSim = 0;
-      const qLen = querySig.length;
-      if (qLen >= 2) {
-        if (targetSig.length <= qLen + 2) {
-          const dist = damerauLevenshtein(querySig, targetSig);
-          const maxLen = Math.max(qLen, targetSig.length);
-          bestSim = Math.max(bestSim, 1 - dist / maxLen);
-        } else {
-          for (let i = 0; i <= targetSig.length - qLen; i++) {
-            const win = targetSig.slice(i, i + qLen);
-            const dist = damerauLevenshtein(querySig, win);
-            bestSim = Math.max(bestSim, 1 - dist / qLen);
-          }
-        }
-      }
-
-      // 5. 字元集合重疊度（防多字顛倒）
-      const qSet = new Set(querySig);
-      const tSet = new Set(targetSig);
-      let common = 0;
-      qSet.forEach(x => { if (tSet.has(x)) common++; });
-      const jaccard = common / Math.max(qSet.size, 1);
-
-      const combined = Math.max(bestSim, jaccard * 0.9);
-      if (combined >= 0.6) {
-        return Math.round(combined * 84);
-      }
-      return 0;
-    }
-
-    function searchStoreDrugs(rawQuery) {
-      const qNorm = normalizeText(rawQuery);
-      if (!qNorm) return [];
-      const qSig = toPhoneticSignature(rawQuery);
-
-      const scored = [];
-      for (const drug of STORE_DRUGS) {
-        const fields = [
-          drug.nhiCode,
-          drug.zhName,
-          drug.enName,
-          drug.genericName,
-          drug.alias
-        ];
-        let maxScore = 0;
-        for (const f of fields) {
-          // 支援多健保碼（頓號或空白分隔）
-          if (f && f.includes("、")) {
-            for (const sub of f.split("、")) {
-              maxScore = Math.max(maxScore, scoreField(qNorm, qSig, sub));
-            }
-          } else {
-            maxScore = Math.max(maxScore, scoreField(qNorm, qSig, f));
-          }
-        }
-        if (maxScore >= 52) {
-          scored.push({ drug, score: maxScore });
-        }
-      }
-
-      // 排序：本店常用優先 -> 分數高優先 -> 已完成官方核對優先
-      scored.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        if (a.drug.verified !== b.drug.verified) return a.drug.verified ? -1 : 1;
-        return 0;
-      });
-
-      return scored;
-    }
-
-    // =========================================================================
-    // 3. 介面渲染與調劑防呆邏輯
-    // =========================================================================
-    const searchInput = document.getElementById("searchInput");
-    const clearBtn = document.getElementById("clearBtn");
-    const guardAlert = document.getElementById("guardAlert");
-    const listSection = document.getElementById("listSection");
-    const listTitle = document.getElementById("listTitle");
-    const listCount = document.getElementById("listCount");
-    const candidateList = document.getElementById("candidateList");
-    const detailArea = document.getElementById("detailArea");
-    const extSearchArea = document.getElementById("extSearchArea");
-
-    let currentResults = [];
-    let selectedIndex = -1;
-
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function showAlert(title, msg) {
-      guardAlert.style.display = "block";
-      guardAlert.innerHTML = `<strong>${esc(title)}</strong>${esc(msg)}`;
-    }
-
-    function hideAlert() {
-      guardAlert.style.display = "none";
-    }
-
-    function renderDetailCard(drug, liveMeta = null) {
-      const zhName = drug.zhName || "查無資料";
-      const enName = drug.enName || (liveMeta?.enName) || '<span class="uncertain">查不到／待核對</span>';
-      const genericName = drug.genericName || (liveMeta?.genericName) || '<span class="uncertain">查不到／待核對</span>';
-      const strength = drug.ingredientStrength || '<span class="uncertain">待核對官方規格與包裝</span>';
-      const nhiCode = drug.nhiCode || '<span class="uncertain">待核對健保碼</span>';
-
-      const mechanism = drug.mechanism
-        || (liveMeta?.mechanism ? `${esc(liveMeta.mechanism)}` : '<span class="uncertain">目前未快取，請點擊下方按鈕即時查詢權威來源</span>');
-      const indication = drug.indication
-        || (liveMeta?.indication ? `${esc(liveMeta.indication)}` : '<span class="uncertain">目前未快取，請點擊下方按鈕即時查詢權威來源</span>');
-
-      let sourceHtml = "";
-      if (drug.sources && drug.sources.length > 0) {
-        sourceHtml += drug.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join("");
-      }
-      if (liveMeta?.sources && liveMeta.sources.length > 0) {
-        sourceHtml += liveMeta.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join("");
-      }
-      const queryTerm = encodeURIComponent(drug.zhName || drug.enName || "");
-      sourceHtml += `<a href="https://www.google.com/search?q=site:info.fda.gov.tw+${queryTerm}" target="_blank" rel="noopener noreferrer">食藥署許可證</a>`;
-      sourceHtml += `<a href="https://www.google.com/search?q=site:ktgh.com.tw+${queryTerm}" target="_blank" rel="noopener noreferrer">光田醫院查詢</a>`;
-      sourceHtml += `<a href="https://www.google.com/search?q=site:ngh.com.tw+${queryTerm}" target="_blank" rel="noopener noreferrer">國軍醫院查詢</a>`;
-      sourceHtml += `<a href="https://www.google.com/search?q=${queryTerm}+%E4%BB%BF%E5%96%AE+%E6%88%90%E5%88%86" target="_blank" rel="noopener noreferrer">Google 仿單與成分</a>`;
-
-      detailArea.innerHTML = `
-        <div class="detail-card">
-          <div class="detail-header">
-            ${drug.isStoreCommon ? '<span class="badge-star">★ 本店常用</span>' : '<span class="badge-pending">非本店常用</span>'}
-            ${drug.verified ? '<span class="badge-pending">已建檔核對</span>' : '<span class="badge-pending">手寫清單待核實品</span>'}
-            <h2>${esc(zhName)}</h2>
-          </div>
-          <table class="info-table">
-            <tr><th>中文商品名</th><td>${esc(zhName)}</td></tr>
-            <tr><th>英文商品名</th><td>${enName}</td></tr>
-            <tr><th>英文學名</th><td>${genericName}</td></tr>
-            <tr><th>成分及含量</th><td>${strength}</td></tr>
-            <tr><th>健保代碼</th><td>${nhiCode}</td></tr>
-            <tr><th>藥理機轉</th><td id="tdMechanism">${mechanism}</td></tr>
-            <tr><th>適應症</th><td id="tdIndication">${indication}</td></tr>
-            <tr><th>參考來源</th><td class="source-links">${sourceHtml}</td></tr>
-          </table>
-        </div>
-      `;
-
-      // 若有學名或英文名，背景嘗試即時向公開資料庫（PubChem / OpenFDA）抓取藥理與適應症摘要
-      const lookupTerm = drug.genericName || drug.enName;
-      if (lookupTerm && !liveMeta) {
-        fetchLivePharmacology(lookupTerm, drug);
-      }
-    }
-
-    async function fetchLivePharmacology(term, drug) {
-      // 僅取第一個有效英文單字作為學名探詢
-      const cleanEn = (term.match(/[A-Za-z][A-Za-z\-]{3,}/) || [])[0];
-      if (!cleanEn) return;
-
-      const tdMech = document.getElementById("tdMechanism");
-      const tdInd = document.getElementById("tdIndication");
-      if (tdMech) tdMech.innerHTML = '<span class="uncertain">正在即時查詢 OpenFDA / PubChem...</span>';
-      if (tdInd) tdInd.innerHTML = '<span class="uncertain">正在即時查詢 OpenFDA / PubChem...</span>';
-
-      try {
-        const url = `https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${encodeURIComponent(cleanEn)}"+openfda.brand_name:"${encodeURIComponent(cleanEn)}"&limit=1`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Not found in OpenFDA");
-        const data = await res.json();
-        const item = data.results && data.results[0];
-        if (!item) throw new Error("Empty result");
-
-        const mechText = (item.mechanism_of_action && item.mechanism_of_action[0])
-          || (item.clinical_pharmacology && item.clinical_pharmacology[0])
-          || "";
-        const indText = (item.indications_and_usage && item.indications_and_usage[0]) || "";
-
-        const shortMech = mechText ? mechText.slice(0, 260) + (mechText.length > 260 ? "..." : "") : "OpenFDA 查無明確藥理機轉段落";
-        const shortInd = indText ? indText.slice(0, 260) + (indText.length > 260 ? "..." : "") : "OpenFDA 查無明確適應症段落";
-
-        if (tdMech) tdMech.innerHTML = `${esc(shortMech)} <br><small class="uncertain">（來源：OpenFDA 英文仿單即時擷取，請核對台灣核准適應症）</small>`;
-        if (tdInd) tdInd.innerHTML = `${esc(shortInd)} <br><small class="uncertain">（來源：OpenFDA 英文仿單即時擷取，請核對台灣核准適應症）</small>`;
-      } catch (e) {
-        if (tdMech) tdMech.innerHTML = '<span class="uncertain">公開 API 查無直接段落，請點擊下方「Google 仿單與成分查詢」或 DailyMed 確認</span>';
-        if (tdInd) tdInd.innerHTML = '<span class="uncertain">公開 API 查無直接段落，請點擊下方「Google 仿單與成分查詢」或 DailyMed 確認</span>';
-      }
-    }
-
-    function renderCandidateList(results, titleText) {
-      listSection.style.display = "block";
-      listTitle.textContent = titleText;
-      listCount.textContent = `共 ${results.length} 筆`;
-      candidateList.innerHTML = "";
-
-      results.forEach((item, idx) => {
-        const d = item.drug;
-        const div = document.createElement("div");
-        div.className = "cand-item" + (idx === selectedIndex ? " selected" : "");
-        const subParts = [];
-        if (d.enName) subParts.push(d.enName);
-        if (d.ingredientStrength) subParts.push(d.ingredientStrength);
-        if (d.nhiCode) subParts.push(`健保碼: ${d.nhiCode}`);
-        if (!d.verified && d.status) subParts.push(d.status);
-
-        div.innerHTML = `
-          <div class="cand-main">
-            <div class="cand-title">
-              ${d.isStoreCommon ? '<span class="badge-star">★ 本店常用</span>' : ''}
-              ${esc(d.zhName || d.alias)}
-            </div>
-            <div class="cand-sub">${esc(subParts.join(" ｜ ") || "點擊確認詳細資料")}</div>
-          </div>
-          <div style="font-size:0.82rem;color:#0f766e;font-weight:700;">確認 ›</div>
-        `;
-        div.addEventListener("click", () => {
-          selectedIndex = idx;
-          renderCandidateList(results, titleText);
-          renderDetailCard(d);
-          detailArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-        candidateList.appendChild(div);
-      });
-    }
-
-    // =========================================================================
-    // 3B. 非本店常用藥物：瀏覽器端即時線上查詢引擎（RxNav + OpenFDA + 維基百科公開 API）
-    // =========================================================================
-    let liveSearchSeq = 0;
-
-    async function runLiveOnlineLookup(rawQuery) {
-      const seq = ++liveSearchSeq;
+    async function searchAnyDrug(rawQuery) {
+      const seq = ++searchSeq;
       const q = rawQuery.trim();
-      const liveBox = document.getElementById("liveLookupResult");
-      if (!liveBox || !q) return;
+      document.getElementById("clearBtn").style.display = q ? "flex" : "none";
+      const summaryArea = document.getElementById("summaryArea");
+      const brandList = document.getElementById("brandList");
+      const listHeader = document.getElementById("listHeader");
+      const twLookupArea = document.getElementById("twLookupArea");
 
-      liveBox.innerHTML = `<div class="live-status">⏳ 正在即時連線公開醫藥資料庫查詢「<strong>${esc(q)}</strong>」...</div>`;
+      if (!q) {
+        setStatus("");
+        summaryArea.innerHTML = "";
+        brandList.innerHTML = "";
+        listHeader.style.display = "none";
+        twLookupArea.innerHTML = "";
+        return;
+      }
 
-      const hasChinese = /[\u4e00-\u9fff]/.test(q);
-      let resolvedEnglishTerms = [];
-      let wikiSummary = null;
+      setStatus(`正在查詢「${q}」的成分與所有對應商品名...`);
 
-      // 步驟 A：若輸入包含中文，先透過中文維基百科公開 API（支援 CORS origin=*）嘗試取得對應英文學名/商品名與摘要
-      if (hasChinese) {
+      const qn = norm(q);
+      const qnNum = normKeepNum(q);
+
+      // 1. 先從本地已知對照找線索（不管有沒有在手寫清單裡）
+      const localHits = KNOWN_MAP.filter(item =>
+        [item.zh, item.en, item.ing].some(f => f && (norm(f).includes(qn) || qn.includes(norm(f)) || normKeepNum(f).includes(qnNum)))
+      );
+
+      let resolvedIngredients = new Set(localHits.map(x => x.ing));
+      let collectedBrands = new Map(); // key: normKeepNum(name) -> { name, detail, source }
+      let collectedDoses = new Set(localHits.map(x => x.dose).filter(Boolean));
+
+      for (const h of localHits) {
+        if (h.zh) collectedBrands.set(normKeepNum(h.zh), { name: `${h.zh}（${h.en}）`, detail: `參考劑量：${h.dose || "未標示"}`, source: "已知對照" });
+        if (h.en) collectedBrands.set(normKeepNum(h.en), { name: h.en, detail: h.zh ? `中文名：${h.zh}` : "", source: "已知對照" });
+      }
+
+      // 2. 取得英文關鍵字（若輸入中文，透過中文維基百科反查英文學名與台灣常見中文商品名）
+      let englishQueries = q.match(/[A-Za-z][A-Za-z0-9\-]{2,}/g) || [];
+      for (const h of localHits) {
+        for (const t of (h.ing.match(/[A-Za-z][A-Za-z0-9\-]{2,}/g) || [])) {
+          if (!englishQueries.includes(t)) englishQueries.push(t);
+        }
+        if (h.en) {
+          const enFirst = (h.en.match(/[A-Za-z][A-Za-z0-9\-]{2,}/g) || [])[0];
+          if (enFirst && !englishQueries.includes(enFirst)) englishQueries.push(enFirst);
+        }
+      }
+
+      if (/[\u4e00-\u9fff]/.test(q)) {
         try {
-          const wikiSearchUrl = `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`;
-          const wRes = await fetch(wikiSearchUrl);
+          const wRes = await fetch(`https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=2&format=json&origin=*`);
           if (wRes.ok) {
             const wData = await wRes.json();
             const hits = wData?.query?.search || [];
-            if (hits.length > 0) {
-              const bestTitle = hits[0].title;
-              const summaryUrl = `https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
-              const sRes = await fetch(summaryUrl);
-              if (sRes.ok) {
-                const sData = await sRes.json();
-                const extract = sData.extract || "";
-                // 從摘要中擷取括號內的英文學名或商品名
-                const enMatches = extract.match(/[A-Za-z][A-Za-z0-9\-]{3,}/g) || [];
-                const stopWords = new Set(["http", "https", "html", "wiki", "drug", "tablets", "capsules", "oral"]);
-                for (const m of enMatches) {
-                  if (!stopWords.has(m.toLowerCase()) && !resolvedEnglishTerms.includes(m)) {
-                    resolvedEnglishTerms.push(m);
+            for (const hit of hits) {
+              const sRes = await fetch(`https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`);
+              if (!sRes.ok) continue;
+              const sData = await sRes.json();
+              const extract = sData.extract || "";
+
+              // 抓取英文學名或商品名
+              const enTokens = extract.match(/[A-Za-z][A-Za-z0-9\-]{3,}/g) || [];
+              const stop = new Set(["http", "https", "wiki", "tablets", "capsules", "mg", "mcg"]);
+              for (const tok of enTokens) {
+                if (!stop.has(tok.toLowerCase()) && !englishQueries.includes(tok)) {
+                  englishQueries.push(tok);
+                }
+              }
+
+              // 抓取中文商品名（常見出現在「商品名有...」「品牌名稱包括...」或書名號/引號中）
+              const zhBrandMatches = extract.match(/[「『]([^」』]{2,12})[」』]/g) || [];
+              for (const m of zhBrandMatches) {
+                const cleanZh = m.replace(/[「」『』]/g, "").trim();
+                if (cleanZh && !collectedBrands.has(normKeepNum(cleanZh))) {
+                  collectedBrands.set(normKeepNum(cleanZh), {
+                    name: cleanZh,
+                    detail: `維基百科「${sData.title}」提及之商品名`,
+                    source: "中文維基"
+                  });
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (seq !== searchSeq) return;
+
+      // 3. 透過 NIH RxNorm API：先解析標準成分 RxCUI，再一口氣拉出該成分「所有商品名 (BN)」
+      const primaryEn = englishQueries[0];
+      if (primaryEn) {
+        try {
+          const rxApprox = await fetch(`https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${encodeURIComponent(primaryEn)}&maxEntries=3`);
+          if (rxApprox.ok) {
+            const rxData = await rxApprox.json();
+            const candidates = rxData?.approximateGroup?.candidate || [];
+            for (const cand of candidates.slice(0, 2)) {
+              if (!cand.rxcui) continue;
+              // 取得該 RxCUI 對應的成分 (IN / MIN) 與所有相關商品名 (BN)
+              const relRes = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui/${cand.rxcui}/related.json?tty=IN+MIN+BN+SBD`);
+              if (relRes.ok) {
+                const relData = await relRes.json();
+                const groups = relData?.relatedGroup?.conceptGroup || [];
+                for (const g of groups) {
+                  const props = g.conceptProperties || [];
+                  if (g.tty === "IN" || g.tty === "MIN") {
+                    for (const p of props) {
+                      if (p.name) {
+                        resolvedIngredients.add(p.name);
+                        if (!englishQueries.includes(p.name)) englishQueries.unshift(p.name);
+                      }
+                    }
+                  } else if (g.tty === "BN") {
+                    for (const p of props) {
+                      if (p.name && !collectedBrands.has(normKeepNum(p.name))) {
+                        collectedBrands.set(normKeepNum(p.name), {
+                          name: p.name,
+                          detail: "同成分英文商品名",
+                          source: "NIH RxNorm"
+                        });
+                      }
+                    }
+                  } else if (g.tty === "SBD") {
+                    // SBD 包含商品名 + 成分劑量，例如 "Norvasc 5 MG Oral Tablet"
+                    for (const p of props.slice(0, 25)) {
+                      if (p.name) {
+                        const doseMatch = p.name.match(/\b\d+(\.\d+)?\s*(MG|MCG|G|ML)(\s*\/\s*\d+(\.\d+)?\s*(MG|MCG|G|ML))?/i);
+                        if (doseMatch) collectedDoses.add(doseMatch[0]);
+                      }
+                    }
                   }
                 }
-                wikiSummary = {
-                  title: sData.title || bestTitle,
-                  extract: extract,
-                  url: sData.content_urls?.desktop?.page || `https://zh.wikipedia.org/wiki/${encodeURIComponent(bestTitle)}`
-                };
-              }
-            }
-          }
-        } catch (e) {}
-      } else {
-        const cleanEn = (q.match(/[A-Za-z][A-Za-z0-9\-]{2,}/) || [])[0];
-        if (cleanEn) resolvedEnglishTerms.push(cleanEn);
-      }
-
-      if (seq !== liveSearchSeq) return;
-
-      // 步驟 B：透過美國國家醫學圖書館 RxNorm (RxNav) 查詢標準英文學名/商品名與拼字校正
-      let rxSuggestions = [];
-      const firstEn = resolvedEnglishTerms[0];
-      if (firstEn) {
-        try {
-          const rxUrl = `https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${encodeURIComponent(firstEn)}&maxEntries=4`;
-          const rxRes = await fetch(rxUrl);
-          if (rxRes.ok) {
-            const rxData = await rxRes.json();
-            const cands = rxData?.approximateGroup?.candidate || [];
-            for (const c of cands) {
-              if (c.name && !rxSuggestions.includes(c.name)) {
-                rxSuggestions.push(c.name);
               }
             }
           }
         } catch (e) {}
       }
 
-      if (seq !== liveSearchSeq) return;
+      if (seq !== searchSeq) return;
 
-      // 步驟 C：向 OpenFDA 查詢仿單結構化欄位（學名、商品名、藥理機轉、適應症）
-      let fdaRecord = null;
-      const searchCandidates = [...new Set([...resolvedEnglishTerms, ...rxSuggestions])].slice(0, 3);
-      for (const term of searchCandidates) {
+      // 4. 透過 OpenFDA API（limit=40）拉出該成分或商品名在 FDA 登錄的所有商品名與成分劑量
+      const fdaProbe = [...resolvedIngredients][0] || englishQueries[0];
+      if (fdaProbe) {
         try {
-          const fdaUrl = `https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${encodeURIComponent(term)}"+openfda.brand_name:"${encodeURIComponent(term)}"&limit=1`;
-          const fdaRes = await fetch(fdaUrl);
+          const cleanProbe = fdaProbe.split(/[/+]/)[0].trim();
+          const enc = encodeURIComponent(`"${cleanProbe}"`);
+          const fdaRes = await fetch(`https://api.fda.gov/drug/label.json?search=(openfda.generic_name:${enc}+OR+openfda.brand_name:${enc})&limit=40`);
           if (fdaRes.ok) {
             const fdaData = await fdaRes.json();
-            const item = fdaData?.results?.[0];
-            if (item) {
-              fdaRecord = {
-                queriedTerm: term,
-                brandName: (item.openfda?.brand_name || []).join("、"),
-                genericName: (item.openfda?.generic_name || []).join("、"),
-                route: (item.openfda?.route || []).join("、"),
-                mechanism: (item.mechanism_of_action?.[0] || item.clinical_pharmacology?.[0] || ""),
-                indication: (item.indications_and_usage?.[0] || ""),
-                setId: item.set_id || ""
-              };
-              break;
+            for (const item of (fdaData.results || [])) {
+              for (const g of (item.openfda?.generic_name || [])) {
+                if (g) resolvedIngredients.add(g);
+              }
+              const strengths = (item.active_ingredient || [])
+                .map(x => `${x.name || ""} ${x.strength || ""}`.trim())
+                .filter(Boolean)
+                .join("；");
+              if (strengths) collectedDoses.add(strengths);
+
+              for (const b of (item.openfda?.brand_name || [])) {
+                if (b && !collectedBrands.has(normKeepNum(b))) {
+                  collectedBrands.set(normKeepNum(b), {
+                    name: b,
+                    detail: strengths ? `劑量：${strengths}` : "同成分英文商品名",
+                    source: "OpenFDA"
+                  });
+                }
+              }
             }
           }
         } catch (e) {}
       }
 
-      if (seq !== liveSearchSeq) return;
+      if (seq !== searchSeq) return;
 
-      // 渲染即時查詢結果（嚴格區分「公開資料庫即時擷取」與「台灣健保/許可證待核對」，絕不編造）
-      if (!fdaRecord && !wikiSummary && rxSuggestions.length === 0) {
-        liveBox.innerHTML = `
-          <div class="live-empty">
-            公開英文 API（OpenFDA／RxNav）與中文維基百科目前無法直接比對「<strong>${esc(q)}</strong>」的結構化條目（常見於台灣本地藥廠特有中文商品名）。
-            若食藥署查無資料，請直接點擊下方<strong>光田醫院藥品查詢</strong>、<strong>國軍醫院藥品查詢</strong>或<strong>醫學中心藥典</strong>按鈕開啟醫院藥劑科頁面核對。
+      // 5. 渲染成分與劑量總覽卡
+      const ingDisplay = [...resolvedIngredients].slice(0, 4).join(" / ") || (englishQueries[0] || q);
+      const doseDisplay = [...collectedDoses].slice(0, 6).join("、") || "未從公開 API 取得固定規格（請核對下方商品名或台灣藥典）";
+
+      summaryArea.innerHTML = `
+        <div class="summary-card">
+          <div class="summary-title">查詢目標之成分（學名）與常見劑量</div>
+          <div class="ing-main">${esc(ingDisplay)}</div>
+          <div class="dose-sub"><strong>常見劑量規格：</strong>${esc(doseDisplay)}</div>
+        </div>
+      `;
+
+      // 6. 整理所有商品名：自動比對是否在你手寫清單中（「★ 店內有」排最前面，其餘完整列出）
+      const allBrandsArr = [...collectedBrands.values()].map(b => ({
+        ...b,
+        inStore: checkInStore(b.name)
+      }));
+
+      allBrandsArr.sort((a, b) => (b.inStore ? 1 : 0) - (a.inStore ? 1 : 0));
+
+      listHeader.style.display = "flex";
+      document.getElementById("listTitle").textContent = `同成分對應商品名（店內有優先，全部列出）`;
+      document.getElementById("listCount").textContent = `共 ${allBrandsArr.length} 筆`;
+
+      if (allBrandsArr.length === 0) {
+        brandList.innerHTML = `
+          <div class="brand-item">
+            <div class="brand-left">
+              <div class="brand-name">英文 API 暫無直接對應商品名</div>
+              <div class="brand-meta">若為台灣本土藥廠中文品名，請直接點下方台灣醫院藥典一鍵查詢該成分所有中文商品名。</div>
+            </div>
           </div>
         `;
-        return;
-      }
-
-      let htmlOut = `<div class="live-card">`;
-      htmlOut += `<div class="live-card-head">🌐 公開醫藥資料庫即時擷取結果（非本店常用｜台灣健保碼與許可證請以下方官方連結核對）</div>`;
-      htmlOut += `<table class="info-table">`;
-      htmlOut += `<tr><th>查詢關鍵字</th><td>${esc(q)}${resolvedEnglishTerms.length ? ` （推測對應英文：${esc(resolvedEnglishTerms.slice(0, 3).join(" / "))}）` : ""}</td></tr>`;
-
-      if (fdaRecord) {
-        htmlOut += `<tr><th>英文商品名 (FDA)</th><td>${esc(fdaRecord.brandName) || '<span class="uncertain">未標示</span>'}</td></tr>`;
-        htmlOut += `<tr><th>英文學名 (FDA)</th><td>${esc(fdaRecord.genericName) || '<span class="uncertain">未標示</span>'}</td></tr>`;
-        htmlOut += `<tr><th>給藥途徑 (FDA)</th><td>${esc(fdaRecord.route) || '<span class="uncertain">未標示</span>'}</td></tr>`;
-        const mechShort = fdaRecord.mechanism ? (fdaRecord.mechanism.slice(0, 280) + (fdaRecord.mechanism.length > 280 ? "..." : "")) : "";
-        const indShort = fdaRecord.indication ? (fdaRecord.indication.slice(0, 280) + (fdaRecord.indication.length > 280 ? "..." : "")) : "";
-        htmlOut += `<tr><th>藥理機轉摘要</th><td>${mechShort ? esc(mechShort) : '<span class="uncertain">OpenFDA 查無明確段落</span>'}</td></tr>`;
-        htmlOut += `<tr><th>適應症摘要</th><td>${indShort ? esc(indShort) : '<span class="uncertain">OpenFDA 查無明確段落</span>'}</td></tr>`;
-      } else if (rxSuggestions.length > 0) {
-        htmlOut += `<tr><th>RxNorm 相關品項</th><td>${esc(rxSuggestions.join(" ｜ "))}</td></tr>`;
-      }
-
-      if (wikiSummary) {
-        const wExtract = wikiSummary.extract.slice(0, 240) + (wikiSummary.extract.length > 240 ? "..." : "");
-        htmlOut += `<tr><th>中文背景摘要</th><td><strong>${esc(wikiSummary.title)}</strong>：${esc(wExtract)} <a href="${esc(wikiSummary.url)}" target="_blank" rel="noopener noreferrer">[維基百科來源]</a></td></tr>`;
-      }
-
-      htmlOut += `<tr><th>台灣健保代碼／許可證</th><td><span class="uncertain">不自動推測——請點擊下方「食藥署許可證」或「健保署品項代碼」核對台灣實際核准品項</span></td></tr>`;
-      htmlOut += `</table></div>`;
-      liveBox.innerHTML = htmlOut;
-    }
-
-    function renderExternalSearchBlock(rawQuery) {
-      const q = encodeURIComponent(rawQuery.trim());
-      if (!q) {
-        extSearchArea.innerHTML = "";
-        return;
-      }
-      extSearchArea.innerHTML = `
-        <div class="ext-search-card">
-          <h3>🌐 非本店常用／即時線上查詢：「${esc(rawQuery.trim())}」</h3>
-          <div style="font-size:0.83rem;color:#5a6578;">
-            系統會自動向公開資料庫（OpenFDA、NIH RxNorm、維基百科）抓取英文學名與藥理摘要，並提供台灣官方資料庫一鍵直達連結：
+      } else {
+        brandList.innerHTML = allBrandsArr.map(item => `
+          <div class="brand-item ${item.inStore ? "in-store" : ""}">
+            <div class="brand-left">
+              <div class="brand-name">${esc(item.name)}</div>
+              <div class="brand-meta">${esc(item.detail)}</div>
+            </div>
+            ${item.inStore
+              ? '<span class="badge-has">★ 店內有</span>'
+              : `<span class="badge-src">${esc(item.source)}</span>`}
           </div>
-          <div id="liveLookupResult" class="live-api-box"></div>
-          <div class="ext-btns">
-            <a class="ext-link" href="https://www.google.com/search?q=site:info.fda.gov.tw+${q}" target="_blank" rel="noopener noreferrer">🏛️ 食藥署許可證</a>
-            <a class="ext-link" href="https://www.google.com/search?q=site:nhi.gov.tw+${q}" target="_blank" rel="noopener noreferrer">🏥 健保署品項代碼</a>
-            <a class="ext-link" href="https://www.google.com/search?q=site:ktgh.com.tw+${q}" target="_blank" rel="noopener noreferrer">🏥 光田醫院藥品查詢</a>
-            <a class="ext-link" href="https://www.google.com/search?q=site:ngh.com.tw+${q}" target="_blank" rel="noopener noreferrer">🎖️ 國軍醫院藥品查詢</a>
-            <a class="ext-link" href="https://www.google.com/search?q=(site:cgmh.org.tw+OR+site:kmuh.org.tw+OR+site:vghtpe.gov.tw)+${q}" target="_blank" rel="noopener noreferrer">🏨 醫學中心藥典（長庚/高醫/榮總）</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}+%E8%97%A5%E5%93%81+%E6%88%90%E5%88%86+%E9%81%A9%E6%87%89%E7%97%87" target="_blank" rel="noopener noreferrer">🔍 Google 綜合仿單搜尋</a>
-            <a class="ext-link" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${q}" target="_blank" rel="noopener noreferrer">📘 DailyMed 英文仿單</a>
-            <a class="ext-link" href="https://pubchem.ncbi.nlm.nih.gov/#query=${q}" target="_blank" rel="noopener noreferrer">🧪 PubChem 成分學名</a>
+        `).join("");
+      }
+
+      // 7. 台灣本土所有中文商品名一鍵查詢（用解析出的學名或原關鍵字去查台灣醫院藥典）
+      const twSearchKeyword = encodeURIComponent(([...resolvedIngredients][0] || q).split(/[/+]/)[0].trim());
+      const origKeyword = encodeURIComponent(q);
+      twLookupArea.innerHTML = `
+        <div class="tw-lookup-box">
+          <h3>🇹🇼 查詢台灣所有同成分中文商品名（健保／各藥廠）</h3>
+          <p>已自動帶入成分「<strong>${esc(decodeURIComponent(twSearchKeyword))}</strong>」，點擊可直接看到台灣各大醫院收錄的所有中文商品名：</p>
+          <div class="ext-links">
+            <a href="https://www.google.com/search?q=(site:ktgh.com.tw+OR+site:ngh.com.tw)+${twSearchKeyword}" target="_blank" rel="noopener noreferrer">光田／國軍醫院同成分商品名</a>
+            <a href="https://www.google.com/search?q=(site:cgmh.org.tw+OR+site:kmuh.org.tw+OR+site:vghtpe.gov.tw+OR+site:ntuh.gov.tw)+${twSearchKeyword}" target="_blank" rel="noopener noreferrer">醫學中心同成分中文商品名</a>
+            <a href="https://www.google.com/search?q=${twSearchKeyword}+%E5%95%86%E5%93%81%E5%90%8D+%E6%88%90%E5%88%86+%E5%8A%91%E9%87%8F" target="_blank" rel="noopener noreferrer">Google 查台灣中文商品名</a>
+            ${twSearchKeyword !== origKeyword ? `<a href="https://www.google.com/search?q=${origKeyword}+%E6%88%90%E5%88%86+%E5%95%86%E5%93%81%E5%90%8D" target="_blank" rel="noopener noreferrer">用原字詞「${esc(q)}」搜尋</a>` : ""}
           </div>
         </div>
       `;
-      runLiveOnlineLookup(rawQuery);
+
+      setStatus(`查詢完成：共找到 ${allBrandsArr.length} 個商品名（其中 ${allBrandsArr.filter(x => x.inStore).length} 個標記為 ★ 店內有）`);
     }
 
-    function executeSearch() {
-      const raw = searchInput.value.trim();
-      clearBtn.style.display = raw ? "flex" : "none";
-      detailArea.innerHTML = "";
-      selectedIndex = -1;
+    // 檢視手寫清單（店內常用總覽）
+    function showStoreList() {
+      document.getElementById("qInput").value = "";
+      document.getElementById("clearBtn").style.display = "none";
+      document.getElementById("summaryArea").innerHTML = "";
+      document.getElementById("twLookupArea").innerHTML = "";
+      setStatus("以下為你手寫表單中的「店內有」品項，點擊任一項可反查該成分的其他商品名：");
 
-      if (!raw) {
-        hideAlert();
-        listSection.style.display = "none";
-        extSearchArea.innerHTML = "";
-        return;
-      }
+      const listHeader = document.getElementById("listHeader");
+      const brandList = document.getElementById("brandList");
+      listHeader.style.display = "flex";
+      document.getElementById("listTitle").textContent = "★ 店內常用清單（點擊可反查同成分其他商品名）";
+      document.getElementById("listCount").textContent = `共 ${KNOWN_MAP.length} 筆代表品項`;
 
-      const matches = searchStoreDrugs(raw);
-      currentResults = matches;
-
-      if (matches.length === 0) {
-        listSection.style.display = "none";
-        showAlert(
-          "本店常用清單查無相符藥品",
-          `目前店內常用紀錄中找不到「${raw}」。若為非本店常用藥品，請使用下方外部網路與官方來源查詢。`
-        );
-        renderExternalSearchBlock(raw);
-        return;
-      }
-
-      // 防呆核心：若有 2 筆以上相似候選，或最高分非 100% 精確命中（例如錯別字、同音字），不可直接替使用者決定，必須列出讓藥師確認
-      const isExactSingle = matches.length === 1 && matches[0].score === 100;
-      if (isExactSingle) {
-        hideAlert();
-        selectedIndex = 0;
-        renderCandidateList(matches, "精確比對結果");
-        renderDetailCard(matches[0].drug);
-      } else {
-        showAlert(
-          "⚠️ 調劑防呆提醒：請人工點選確認正確藥品",
-          matches.length > 1
-            ? `共找到 ${matches.length} 筆相似或同類候選品項，系統不自動判定，請核對名稱與規格後點擊確認。`
-            : `此為模糊／音近比對結果，請核對是否為您要找的藥品後點擊確認。`
-        );
-        renderCandidateList(matches, "候選藥品（請點擊確認）");
-      }
-
-      renderExternalSearchBlock(raw);
+      brandList.innerHTML = KNOWN_MAP.map(item => `
+        <div class="brand-item in-store" style="cursor:pointer;" onclick="document.getElementById('qInput').value='${esc(item.ing)}'; searchAnyDrug('${esc(item.ing)}');">
+          <div class="brand-left">
+            <div class="brand-name">${esc(item.zh)}（${esc(item.en)}）</div>
+            <div class="brand-meta">成分：${esc(item.ing)} ｜ 劑量：${esc(item.dose)}</div>
+          </div>
+          <span class="badge-has">★ 店內有</span>
+        </div>
+      `).join("");
     }
 
-    // 顯示全部本店常用清單
-    function showAllStoreCommon() {
-      searchInput.value = "";
-      clearBtn.style.display = "none";
-      detailArea.innerHTML = "";
-      extSearchArea.innerHTML = "";
-      selectedIndex = -1;
-
-      const allWrapped = STORE_DRUGS.map(d => ({ drug: d, score: 100 }));
-      allWrapped.sort((a, b) => (a.drug.verified === b.drug.verified ? 0 : a.drug.verified ? -1 : 1));
-      currentResults = allWrapped;
-
-      showAlert(
-        "★ 本店常用藥品總覽",
-        "已建檔品項排在最上方，其餘為手寫清單待核實品項。點擊任一列可檢視詳細欄位。"
-      );
-      renderCandidateList(allWrapped, "本店常用清單");
-    }
-
-    // =========================================================================
-    // 4. 瀏覽器端處方拍照 OCR（動態載入 Tesseract.js，僅在手機本機端執行）
-    // =========================================================================
-    const btnOcr = document.getElementById("btnOcr");
-    const ocrFileInput = document.getElementById("ocrFileInput");
-    const ocrPanel = document.getElementById("ocrPanel");
-    const ocrStatus = document.getElementById("ocrStatus");
-    const ocrTokens = document.getElementById("ocrTokens");
-
-    btnOcr.addEventListener("click", () => {
-      ocrFileInput.click();
+    // 處方拍照本機 OCR（不儲存照片）
+    document.getElementById("btnOcr").addEventListener("click", () => {
+      document.getElementById("ocrFile").click();
     });
 
-    ocrFileInput.addEventListener("change", async (e) => {
+    document.getElementById("ocrFile").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-
-      ocrPanel.classList.add("active");
-      ocrTokens.innerHTML = "";
-      ocrStatus.textContent = "正在載入瀏覽器端 OCR 引擎（僅在手機本機處理，不儲存處方照片）...";
+      const chips = document.getElementById("ocrChips");
+      chips.innerHTML = "";
+      setStatus("正在手機本機端辨識處方文字（不會上傳照片）...");
 
       try {
         if (!window.Tesseract) {
@@ -1200,455 +651,64 @@
             const s = document.createElement("script");
             s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
             s.onload = resolve;
-            s.onerror = () => reject(new Error("OCR 引擎載入失敗，請確認網路連線"));
+            s.onerror = () => reject(new Error("OCR 載入失敗"));
             document.head.appendChild(s);
           });
         }
-
-        ocrStatus.textContent = "正在辨識處方文字，請稍候...";
         const worker = await Tesseract.createWorker(["eng", "chi_tra"]);
         const ret = await worker.recognize(file);
         await worker.terminate();
+        document.getElementById("ocrFile").value = "";
 
-        // 釋放檔案選擇器，不保留照片參照
-        ocrFileInput.value = "";
-
-        const rawText = ret.data.text || "";
-        // 過濾出可能是藥名的中英文片段（排除純數字與常見醫院個資標籤）
-        const lines = rawText.split(/[\r\n]+/).map(l => l.trim()).filter(Boolean);
-        const extracted = [];
-        for (const line of lines) {
-          if (/(姓名|身分證|病歷號|出生|年齡|性別|醫師|日期|電話|地址)/.test(line)) continue;
-          const matches = line.match(/[A-Za-z][A-Za-z0-9\-]{2,}|[\u4e00-\u9fff]{2,8}/g);
-          if (matches) {
-            for (const m of matches) {
-              if (!extracted.includes(m)) extracted.push(m);
-            }
-          }
+        const lines = (ret.data.text || "").split(/[\r\n]+/).map(l => l.trim()).filter(Boolean);
+        const tokens = [];
+        for (const l of lines) {
+          if (/(姓名|身分證|病歷號|出生|年齡|性別|醫師|日期|電話|地址)/.test(l)) continue;
+          const m = l.match(/[A-Za-z][A-Za-z0-9\-]{2,}|[\u4e00-\u9fff]{2,8}/g);
+          if (m) m.forEach(t => { if (!tokens.includes(t)) tokens.push(t); });
         }
 
-        if (extracted.length === 0) {
-          ocrStatus.textContent = "未能辨識出清晰藥品名稱，請重新對焦藥名區域拍攝或改用文字輸入。";
+        if (!tokens.length) {
+          setStatus("未能辨識出清楚藥名，請重新對焦或直接輸入。");
           return;
         }
 
-        ocrStatus.textContent = "辨識完成（已自動過濾常見個資欄位）。請點選下方擷取到的藥名進行比對：";
-        extracted.slice(0, 20).forEach(tok => {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = "token-chip";
-          chip.textContent = tok;
-          chip.addEventListener("click", () => {
-            searchInput.value = tok;
-            executeSearch();
-          });
-          ocrTokens.appendChild(chip);
+        setStatus("辨識完成，點選下方藥名立即反查所有商品名：");
+        tokens.slice(0, 18).forEach(tok => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn";
+          btn.style.padding = "5px 10px";
+          btn.style.fontSize = "0.82rem";
+          btn.textContent = tok;
+          btn.onclick = () => {
+            document.getElementById("qInput").value = tok;
+            searchAnyDrug(tok);
+          };
+          chips.appendChild(btn);
         });
       } catch (err) {
-        ocrFileInput.value = "";
-        ocrStatus.textContent = `OCR 辨識發生錯誤：${err.message}。請直接手動輸入藥名查詢。`;
+        document.getElementById("ocrFile").value = "";
+        setStatus(`OCR 錯誤：${err.message}`);
       }
     });
 
-    // 事件綁定
-    let debounceTimer = null;
-    searchInput.addEventListener("input", () => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(executeSearch, 180);
+    let timer = null;
+    document.getElementById("qInput").addEventListener("input", (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => searchAnyDrug(e.target.value), 280);
     });
-    searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        executeSearch();
-      }
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      searchAnyDrug(document.getElementById("qInput").value);
     });
-    clearBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      executeSearch();
-      searchInput.focus();
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("qInput").value = "";
+      searchAnyDrug("");
     });
-    document.getElementById("btnSearch").addEventListener("click", executeSearch);
-    document.getElementById("btnCommon").addEventListener("click", showAllStoreCommon);
+    document.getElementById("btnShowStore").addEventListener("click", showStoreList);
 
-    // 預設載入顯示本店常用清單，方便一打開就能點選或直接輸入搜尋
-    showAllStoreCommon();
-  
-    // =========================================================================
-    // 5. 網頁下方：比對過的資料庫與比對結果追蹤區（含各資料庫比對到的商品名）
-    // =========================================================================
-    const auditDbPills = document.getElementById("auditDbPills");
-    const auditDbBrandMatrix = document.getElementById("auditDbBrandMatrix");
-    const auditLogList = document.getElementById("auditLogList");
-    const btnClearAudit = document.getElementById("btnClearAudit");
-
-    const AUDIT_SOURCES = [
-      { key: "store", label: "① 本店常用資料庫 (STORE_DRUGS)" },
-      { key: "wiki", label: "② 中文維基百科公開 API" },
-      { key: "rxnav", label: "③ NIH RxNorm (RxNav) API" },
-      { key: "openfda", label: "④ OpenFDA 藥品仿單 API" },
-      { key: "hospitals", label: "⑤ 醫院／官方網頁查詢（光田醫院、國軍醫院、食藥署、健保署）" }
-    ];
-
-    const dbLatestStatus = {
-      store: { state: "idle", brands: [], detail: "尚未比對" },
-      wiki: { state: "idle", brands: [], detail: "尚未比對" },
-      rxnav: { state: "idle", brands: [], detail: "尚未比對" },
-      openfda: { state: "idle", brands: [], detail: "尚未比對" },
-      hospitals: { state: "idle", brands: [], detail: "尚未開啟院所／官方網頁" }
-    };
-
-    let currentAuditQuery = "";
-    const auditEntries = [];
-
-    function nowTimeStr() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 8);
-    }
-
-    function renderAuditPills() {
-      if (!auditDbPills) return;
-      auditDbPills.innerHTML = AUDIT_SOURCES.map(src => {
-        const info = dbLatestStatus[src.key] || { state: "idle", brands: [], detail: "" };
-        const cls = info.state === "hit" ? "db-pill hit" : (info.state === "miss" ? "db-pill miss" : "db-pill");
-        const tag = info.state === "hit" ? "✓ 已命中" : (info.state === "miss" ? "△ 查無/未命中" : (info.state === "pending" ? "… 比對中" : "待比對"));
-        return `<span class="${cls}" title="${esc(info.detail)}">${esc(src.label)}：${esc(tag)}</span>`;
-      }).join("");
-    }
-
-    function renderAuditBrandMatrix() {
-      if (!auditDbBrandMatrix) return;
-      const encQ = encodeURIComponent(currentAuditQuery || "");
-      auditDbBrandMatrix.innerHTML = AUDIT_SOURCES.map(src => {
-        const info = dbLatestStatus[src.key] || { state: "idle", brands: [], detail: "" };
-        const rowCls = info.state === "hit" ? "db-source-row is-hit" : (info.state === "miss" ? "db-source-row is-miss" : "db-source-row");
-        const hasBrands = Array.isArray(info.brands) && info.brands.length > 0;
-        const isUnmatched = info.state === "miss" || info.state === "idle";
-        const brandLine = hasBrands
-          ? `<div class="db-brand-line">比對到的商品名：${esc(info.brands.join("、"))}</div>`
-          : `<div class="db-brand-empty">${isUnmatched ? "無比對結果" : esc(info.detail || "無比對結果")}</div>`;
-
-        let linksHtml = "";
-        if (src.key === "hospitals" && currentAuditQuery) {
-          linksHtml = `
-            <div class="db-mini-links">
-              <a href="https://www.google.com/search?q=site:ngh.com.tw+${encQ}" target="_blank" rel="noopener noreferrer">國軍醫院商品名</a>
-              <a href="https://www.google.com/search?q=site:ktgh.com.tw+${encQ}" target="_blank" rel="noopener noreferrer">光田醫院商品名</a>
-              <a href="https://www.google.com/search?q=site:info.fda.gov.tw+${encQ}" target="_blank" rel="noopener noreferrer">食藥署許可證商品名</a>
-              <a href="https://www.google.com/search?q=site:nhi.gov.tw+${encQ}" target="_blank" rel="noopener noreferrer">健保署品項名稱</a>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="${rowCls}">
-            <div class="db-source-top">
-              <span>${esc(src.label)}</span>
-              <span style="font-size:0.75rem;color:#475569;">${esc(info.state === "hit" ? "已命中" : (info.state === "miss" ? "未直接命中" : (info.state === "pending" ? "比對中" : "待比對")))}</span>
-            </div>
-            ${brandLine}
-            ${linksHtml}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderAuditLogs() {
-      if (!auditLogList) return;
-      if (auditEntries.length === 0) {
-        auditLogList.innerHTML = `<div style="font-size:0.82rem;color:#5a6578;">目前尚無比對紀錄。輸入藥名、點選候選品項或切換「本店常用」後，此處會顯示各資料庫比對到的商品名與歷程。</div>`;
-        return;
-      }
-      auditLogList.innerHTML = auditEntries.map(entry => {
-        const candPreview = entry.candidates && entry.candidates.length
-          ? entry.candidates.slice(0, 5).map(c => `${esc(c.name)} (${c.score}分)`).join("、") + (entry.candidates.length > 5 ? ` 等 ${entry.candidates.length} 筆` : "")
-          : "無候選品項";
-        const brandsSummary = entry.brandsByDb
-          ? Object.entries(entry.brandsByDb)
-              .filter(([, arr]) => Array.isArray(arr) && arr.length > 0)
-              .map(([k, arr]) => `${k}：${arr.join("、")}`)
-              .join(" ｜ ")
-          : "";
-        return `
-          <div class="audit-log-item">
-            <div class="audit-log-head">
-              <span>${esc(entry.title)}</span>
-              <span class="audit-log-meta">${esc(entry.time)}</span>
-            </div>
-            <div class="audit-log-body">
-              <div><strong>比對資料庫：</strong>${esc(entry.databases.join(" → "))}</div>
-              ${brandsSummary ? `<div><strong>比對到的商品名：</strong>${esc(brandsSummary)}</div>` : ""}
-              <div><strong>比對結果：</strong>${esc(entry.summary)}</div>
-              <div><strong>候選／命中明細：</strong>${candPreview}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function upsertAuditEntry(id, patch) {
-      const idx = auditEntries.findIndex(e => e.id === id);
-      if (idx >= 0) {
-        auditEntries[idx] = { ...auditEntries[idx], ...patch };
-      } else {
-        auditEntries.unshift({
-          id,
-          time: nowTimeStr(),
-          title: "",
-          databases: [],
-          summary: "",
-          candidates: [],
-          brandsByDb: {},
-          ...patch
-        });
-        if (auditEntries.length > 15) auditEntries.length = 15;
-      }
-      renderAuditPills();
-      renderAuditBrandMatrix();
-      renderAuditLogs();
-    }
-
-    if (btnClearAudit) {
-      btnClearAudit.addEventListener("click", () => {
-        auditEntries.length = 0;
-        currentAuditQuery = "";
-        Object.keys(dbLatestStatus).forEach(k => {
-          dbLatestStatus[k] = { state: "idle", brands: [], detail: "已清除紀錄" };
-        });
-        renderAuditPills();
-        renderAuditBrandMatrix();
-        renderAuditLogs();
-      });
-    }
-
-    document.addEventListener("click", (e) => {
-      const link = e.target.closest("a.ext-link, .source-links a, .db-mini-links a");
-      if (link) {
-        const txt = link.textContent.trim();
-        const prevBrands = dbLatestStatus.hospitals.brands || [];
-        const nextBrands = prevBrands.includes(txt) ? prevBrands : [...prevBrands, txt];
-        dbLatestStatus.hospitals = {
-          state: "hit",
-          brands: nextBrands,
-          detail: `已開啟院所／官方網頁：${txt}`
-        };
-        renderAuditPills();
-        renderAuditBrandMatrix();
-      }
-    });
-
-    const _baseExecuteSearch = executeSearch;
-    executeSearch = function() {
-      const raw = searchInput.value.trim();
-      _baseExecuteSearch();
-      if (!raw) {
-        currentAuditQuery = "";
-        renderAuditBrandMatrix();
-        return;
-      }
-
-      currentAuditQuery = raw;
-      const auditId = "search-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-      searchInput.dataset.currentAuditId = auditId;
-
-      const storeBrands = currentResults.map(m => m.drug.zhName || m.drug.alias || m.drug.enName).filter(Boolean);
-      if (currentResults.length > 0) {
-        dbLatestStatus.store = {
-          state: "hit",
-          brands: storeBrands.slice(0, 6),
-          detail: `命中 ${currentResults.length} 筆`
-        };
-      } else {
-        dbLatestStatus.store = {
-          state: "miss",
-          brands: [],
-          detail: `本店常用查無「${raw}」對應商品名`
-        };
-      }
-
-      dbLatestStatus.wiki = { state: "pending", brands: [], detail: "維基百科比對中..." };
-      dbLatestStatus.rxnav = { state: "pending", brands: [], detail: "RxNorm 商品名比對中..." };
-      dbLatestStatus.openfda = { state: "pending", brands: [], detail: "OpenFDA 商品名比對中..." };
-      dbLatestStatus.hospitals = {
-        state: "idle",
-        brands: [],
-        detail: "瀏覽器無法直接跨站讀取院方網頁內容，請點下方「國軍醫院商品名／光田醫院商品名」開啟核對"
-      };
-
-      const candList = currentResults.map(m => ({
-        name: m.drug.zhName || m.drug.alias || m.drug.enName,
-        score: m.score
-      }));
-
-      const guardNote = currentResults.length === 0
-        ? "本店常用查無相符品項，已啟動公開醫藥資料庫即時查詢。"
-        : (currentResults.length === 1 && currentResults[0].score === 100
-          ? `本店常用精確命中 1 筆（${candList[0].name}）。`
-          : `本店常用比出 ${currentResults.length} 筆候選，需人工點選確認。`);
-
-      upsertAuditEntry(auditId, {
-        title: `搜尋「${raw}」`,
-        databases: ["本店常用資料庫", "中文維基百科 API", "NIH RxNorm API", "OpenFDA 仿單 API", "院所／官方網頁"],
-        summary: `${guardNote} 線上公開 API 進行中...`,
-        candidates: candList,
-        brandsByDb: {
-          "本店常用": storeBrands.slice(0, 5)
-        }
-      });
-    };
-
-    const _baseShowAllStoreCommon = showAllStoreCommon;
-    showAllStoreCommon = function() {
-      _baseShowAllStoreCommon();
-      currentAuditQuery = "";
-      const sampleNames = STORE_DRUGS.slice(0, 6).map(d => d.zhName || d.alias).filter(Boolean);
-      dbLatestStatus.store = {
-        state: "hit",
-        brands: sampleNames,
-        detail: `已列出全部本店常用藥品共 ${STORE_DRUGS.length} 筆`
-      };
-      upsertAuditEntry("common-" + Date.now(), {
-        title: "檢視全部「本店常用」清單",
-        databases: ["本店常用資料庫 (STORE_DRUGS)"],
-        summary: `已載入本店常用清單共 ${STORE_DRUGS.length} 筆。`,
-        candidates: STORE_DRUGS.slice(0, 5).map(d => ({ name: d.zhName || d.alias, score: 100 })),
-        brandsByDb: { "本店常用": sampleNames }
-      });
-    };
-
-    const _baseRenderDetailCard = renderDetailCard;
-    renderDetailCard = function(drug, liveMeta = null) {
-      _baseRenderDetailCard(drug, liveMeta);
-      const activeAuditId = searchInput.dataset.currentAuditId || ("detail-" + Date.now());
-      const existing = auditEntries.find(x => x.id === activeAuditId);
-      const drugLabel = drug.zhName || drug.alias || drug.enName || "未命名品項";
-      const prevSummary = existing ? existing.summary.replace(/\s*線上公開 API 進行中\.\.\.$/, "") : "";
-      upsertAuditEntry(activeAuditId, {
-        title: existing ? existing.title : `確認藥品「${drugLabel}」`,
-        summary: `${prevSummary ? prevSummary + " " : ""}目前已點選確認「${drugLabel}」（健保碼：${drug.nhiCode || "待核對"}）。`.trim()
-      });
-    };
-
-    const _baseRunLiveOnlineLookup = runLiveOnlineLookup;
-    runLiveOnlineLookup = async function(rawQuery) {
-      const q = (rawQuery || "").trim();
-      const activeAuditId = searchInput.dataset.currentAuditId || ("live-" + Date.now());
-      await _baseRunLiveOnlineLookup(rawQuery);
-
-      const liveBox = document.getElementById("liveLookupResult");
-      const text = liveBox ? (liveBox.innerText || "") : "";
-
-      // 1) 擷取維基百科商品名/詞條
-      let wikiBrands = [];
-      const wikiMatch = text.match(/中文背景摘要[：:]\s*([^\n—]+)/);
-      if (wikiMatch) {
-        const wBlock = wikiMatch[1];
-        const titlePart = (wBlock.split("：")[0] || "").trim();
-        if (titlePart) wikiBrands.push(titlePart);
-        const parenMatches = wBlock.match(/[（(]([^）)]+)[）)]/g) || [];
-        for (const pm of parenMatches) {
-          pm.replace(/[（）()]/g, "").split(/[,、/／;；]+/).forEach(t => {
-            const clean = t.trim();
-            if (clean && clean.length <= 35 && !wikiBrands.includes(clean)) wikiBrands.push(clean);
-          });
-        }
-      }
-
-      // 2) 擷取 RxNorm 相關品項 / 推測英文
-      let rxBrands = [];
-      const rxMatch = text.match(/RxNorm 相關品項[：:]\s*([^\n]+)/);
-      if (rxMatch) {
-        rxMatch[1].split("｜").forEach(s => {
-          const t = s.trim();
-          if (t && !rxBrands.includes(t)) rxBrands.push(t);
-        });
-      }
-      const guessMatch = text.match(/推測對應英文[：:]\s*([^）\n]+)/);
-      if (guessMatch) {
-        guessMatch[1].split("/").forEach(s => {
-          const t = s.trim();
-          if (t && !rxBrands.includes(t)) rxBrands.push(t);
-        });
-      }
-
-      // 3) 擷取 OpenFDA 英文商品名 (FDA)
-      let fdaBrands = [];
-      const fdaBrandMatch = text.match(/英文商品名 \(FDA\)[：:]\s*([^\n]+)/);
-      if (fdaBrandMatch && !fdaBrandMatch[1].includes("未標示")) {
-        fdaBrandMatch[1].split("、").forEach(s => {
-          const t = s.trim();
-          if (t && !fdaBrands.includes(t)) fdaBrands.push(t);
-        });
-      }
-
-      // 補充：若 RxNorm 有英文詞但 OpenFDA 未抓到，也嘗試向 OpenFDA 查一次 brand_name 清單（最多 5 個商品名）
-      if (fdaBrands.length === 0 && rxBrands.length > 0) {
-        try {
-          const probe = encodeURIComponent(rxBrands[0].split(" ")[0]);
-          const r = await fetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${probe}"&limit=5`);
-          if (r.ok) {
-            const d = await r.json();
-            const set = new Set();
-            for (const item of (d.results || [])) {
-              for (const bn of (item.openfda?.brand_name || [])) {
-                if (bn && set.size < 8) set.add(bn);
-              }
-            }
-            fdaBrands = [...set];
-          }
-        } catch (e) {}
-      }
-
-      const hasWiki = wikiBrands.length > 0 || text.includes("中文背景摘要");
-      const hasRx = rxBrands.length > 0;
-      const hasFda = fdaBrands.length > 0 || text.includes("英文學名 (FDA)");
-
-      dbLatestStatus.wiki = {
-        state: hasWiki ? "hit" : "miss",
-        brands: wikiBrands.slice(0, 6),
-        detail: hasWiki ? "已由中文維基百科取得詞條／別名" : `中文維基百科未直接命中「${q}」`
-      };
-      dbLatestStatus.rxnav = {
-        state: hasRx ? "hit" : "miss",
-        brands: rxBrands.slice(0, 6),
-        detail: hasRx ? "已由 NIH RxNorm 取得相關藥名" : `NIH RxNorm 未直接回傳「${q}」`
-      };
-      dbLatestStatus.openfda = {
-        state: hasFda ? "hit" : "miss",
-        brands: fdaBrands.slice(0, 8),
-        detail: hasFda ? "已由 OpenFDA 仿單比對商品名" : `OpenFDA 未直接回傳「${q}」商品名`
-      };
-
-      const existing = auditEntries.find(x => x.id === activeAuditId);
-      const mergedBrandsByDb = {
-        ...(existing?.brandsByDb || {}),
-        "維基百科": wikiBrands.slice(0, 4),
-        "RxNorm": rxBrands.slice(0, 4),
-        "OpenFDA": fdaBrands.slice(0, 5)
-      };
-
-      const apiSummary = `線上比對完成：維基百科=${wikiBrands.join("/") || "無"}；RxNorm=${rxBrands.join("/") || "無"}；OpenFDA 商品名=${fdaBrands.join("、") || "無"}。院所網頁請點選上方連結核對。`;
-      if (existing) {
-        const cleanBase = existing.summary.replace(/\s*線上公開 API 進行中\.\.\.$/, "");
-        upsertAuditEntry(activeAuditId, {
-          summary: `${cleanBase} ${apiSummary}`.trim(),
-          brandsByDb: mergedBrandsByDb
-        });
-      } else {
-        upsertAuditEntry(activeAuditId, {
-          title: `線上比對「${q}」`,
-          databases: ["中文維基百科 API", "NIH RxNorm API", "OpenFDA 藥品仿單 API", "院所／官方網頁"],
-          summary: apiSummary,
-          candidates: [],
-          brandsByDb: mergedBrandsByDb
-        });
-      }
-    };
-
-    renderAuditPills();
-    renderAuditBrandMatrix();
-    renderAuditLogs();
-
-
+    // 預設先顯示店內有清單，點任一筆也能直接反查同成分其他商品名
+    showStoreList();
   </script>
 </body>
 </html>
