@@ -197,7 +197,7 @@
     <div class="search-box">
       <div class="input-row">
         <input id="qInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-               placeholder="輸入商品名或成分（例：Lorazepam、脈優、普拿疼、Celecoxib）" />
+               placeholder="輸入商品名或成分（例：舒敏寧、Lorazepam、脈優、普拿疼）" />
         <button id="clearBtn" class="clear-btn" aria-label="清除">✕</button>
         <button id="searchBtn" class="btn btn-primary">查詢</button>
       </div>
@@ -241,8 +241,9 @@
       "維他葡萄鐵", "Ferrous-Gluco", "恩排糖", "Jardiance", "Fenoterol", "利定痛", "立定痛"
     ];
 
-    // 台灣常見成分與商品名對照庫（同成分合併為單一項目，不呼叫任何 NIH / OpenFDA / Wiki API）
+    // 台灣常見成分與商品名對照庫（已加入 舒敏寧 / levoZINe / Levocetirizine 5 mg）
     const DRUG_DB = [
+      { ing: "Levocetirizine", dose: "5 mg", brands: ["舒敏寧 levoZINe", "驅異樂 Xyzal"] },
       { ing: "Mebeverine hydrochloride", dose: "135 mg", brands: ["美必胃 Mebever", "克腸平 Colonil"] },
       { ing: "N-Methylscopolamine methylsulfate", dose: "1 mg", brands: ["慕潰平 Muquapin", "達胃寧", "胃適可"] },
       { ing: "Acetaminophen", dose: "500 mg", brands: ["利克痛 Lactam", "得百利寧 Depyretin", "普拿疼 Panadol", "力停疼"] },
